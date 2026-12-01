@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { AuthModalProvider, useAuthModal, withRedirect } from "@/components/auth/AuthModalContext";
 import { ForgotPasswordFlow } from "@/components/auth/ForgotPasswordFlow";
 import { LoginFlow } from "@/components/auth/LoginFlow";
@@ -14,7 +15,8 @@ import type { AuthMode } from "@/data/auth";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 // The auth screens, plus other short public flows that share this card (the speaker request).
-export type ModalMode = AuthMode | "speaker";
+// "book": the book details and checkout, passed in as `content` (rendered on the server with the book's data).
+export type ModalMode = AuthMode | "speaker" | "book";
 
 type AuthModalProps = {
   mode: ModalMode;
@@ -22,17 +24,21 @@ type AuthModalProps = {
   intercepted: boolean;
   // Where closing goes on a direct visit (the page rendered underneath); the homepage by default.
   closeHref?: string;
+  // A flow rendered by the page (modes without a built-in flow, e.g. "book").
+  content?: ReactNode;
+  // Wider card for content that needs it (Tailwind max-w class).
+  widthClass?: string;
 };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const flows = { login: LoginFlow, signup: SignupFlow, forgot: ForgotPasswordFlow, reset: ResetLinkFlow, onboarding: OnboardingFlow, speaker: SpeakerRequestFlow } satisfies Record<ModalMode, () => React.ReactNode>;
+const flows = { login: LoginFlow, signup: SignupFlow, forgot: ForgotPasswordFlow, reset: ResetLinkFlow, onboarding: OnboardingFlow, speaker: SpeakerRequestFlow } satisfies Record<Exclude<ModalMode, "book">, () => React.ReactNode>;
 
-export function AuthModal({ mode, intercepted, closeHref }: AuthModalProps) {
+export function AuthModal({ mode, intercepted, closeHref, content, widthClass }: AuthModalProps) {
   const titleId = useId();
   return (
     <AuthModalProvider titleId={titleId} intercepted={intercepted} closeHref={closeHref}>
-      <AuthDialog mode={mode} />
+      <AuthDialog mode={mode} content={content} widthClass={widthClass} />
     </AuthModalProvider>
   );
 }
@@ -42,14 +48,14 @@ export function AuthModal({ mode, intercepted, closeHref }: AuthModalProps) {
 // link…), nothing renders, so no form flashes, and they're sent on like the platform does: to finish onboarding,
 // or back to the page they were on. Once a form in this modal has been submitted, signing in is this flow's own
 // doing (signup → verify → "You're in!"), so the dialog keeps showing.
-function AuthDialog({ mode }: { mode: ModalMode }) {
+function AuthDialog({ mode, content, widthClass }: { mode: ModalMode; content?: ReactNode; widthClass?: string }) {
   const { close, go } = useAuthModal();
   const { status, onboarded } = useAuth();
   const [started, setStarted] = useState(false);
   const redirected = useRef(false);
   const checkedOnboarding = useRef(false);
   // /reset-password works for anyone holding a valid link, signed in or not; the speaker request is for anyone.
-  const isAuthForm = mode !== "onboarding" && mode !== "reset" && mode !== "speaker";
+  const isAuthForm = mode !== "onboarding" && mode !== "reset" && mode !== "speaker" && mode !== "book";
   const alreadySignedIn = isAuthForm && !started && status === "signed-in";
 
   // Reset when the modal closes (or Next hides it in an <Activity>), so a reopen is judged afresh.
@@ -78,13 +84,13 @@ function AuthDialog({ mode }: { mode: ModalMode }) {
 
   // Signed-in (or not known yet, which resolves within a frame): render nothing rather than flash the form.
   if (isAuthForm && !started && status !== "signed-out") return null;
-  return <DialogShell mode={mode} onSubmitCapture={() => setStarted(true)} />;
+  return <DialogShell mode={mode} content={content} widthClass={widthClass} onSubmitCapture={() => setStarted(true)} />;
 }
 
-function DialogShell({ mode, onSubmitCapture }: { mode: ModalMode; onSubmitCapture: () => void }) {
+function DialogShell({ mode, content, widthClass = "max-w-[34.4375rem]", onSubmitCapture }: { mode: ModalMode; content?: ReactNode; widthClass?: string; onSubmitCapture: () => void }) {
   const { titleId, close } = useAuthModal();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const Flow = flows[mode];
+  const Flow = mode === "book" ? null : flows[mode];
   // With cacheComponents, Next keeps a closed modal in a hidden <Activity> and shows the same instance when
   // the route is opened again. Effects clean up on hide, so bump a key there: the flow remounts while hidden
   // and every reopen starts fresh (no stale "Logging in…", typed passwords or half-done steps).
@@ -139,7 +145,7 @@ function DialogShell({ mode, onSubmitCapture }: { mode: ModalMode; onSubmitCaptu
         aria-modal="true"
         aria-labelledby={titleId}
         onSubmitCapture={onSubmitCapture}
-        className="relative m-auto w-full max-w-[34.4375rem] animate-[auth-card-in_400ms_cubic-bezier(0.22,1,0.36,1)] bg-white px-5 pt-12 pb-9 motion-reduce:animate-none sm:px-10 md:pt-[3.125rem] md:pb-[3.25rem] [@media(max-height:1000px)]:pt-10 [@media(max-height:1000px)]:pb-6 [@media(max-height:1000px)]:md:pt-10 [@media(max-height:1000px)]:md:pb-7"
+        className={`relative m-auto w-full ${widthClass} animate-[auth-card-in_400ms_cubic-bezier(0.22,1,0.36,1)] bg-white px-5 pt-12 pb-9 motion-reduce:animate-none sm:px-10 md:pt-[3.125rem] md:pb-[3.25rem] [@media(max-height:1000px)]:pt-10 [@media(max-height:1000px)]:pb-6 [@media(max-height:1000px)]:md:pt-10 [@media(max-height:1000px)]:md:pb-7`}
       >
         <button
           type="button"
@@ -152,7 +158,7 @@ function DialogShell({ mode, onSubmitCapture }: { mode: ModalMode; onSubmitCaptu
           </svg>
         </button>
         <AnimatedHeight>
-          <Flow key={openId} />
+          {Flow ? <Flow key={openId} /> : <Fragment key={openId}>{content}</Fragment>}
         </AnimatedHeight>
       </div>
     </div>

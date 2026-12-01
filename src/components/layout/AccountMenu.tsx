@@ -72,7 +72,7 @@ export function AccountMenu() {
 }
 
 export function AccountLinks({ onboarded, onNavigate, onSignOut, itemClassName }: { onboarded: boolean; onNavigate: () => void; onSignOut: () => void; itemClassName: string }) {
-  const links = [onboarded ? accountMenu.findMentor : accountMenu.completeProfile, accountMenu.sessions, accountMenu.account];
+  const links = [onboarded ? accountMenu.findMentor : accountMenu.completeProfile, accountMenu.sessions, accountMenu.orders, accountMenu.account];
   return (
     <ul>
       {links.map((link) => (

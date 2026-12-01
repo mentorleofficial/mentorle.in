@@ -58,6 +58,7 @@ function toCard(row: MentorRow & { slug: string }, offerings: OfferingRow[]): Me
   const years = row.years_experience ?? 0;
   const types = new Set(offerings.filter((offering) => offering.mentor_id === row.user_id).map((offering) => toSessionType(offering.category)));
   return {
+    userId: row.user_id,
     slug: row.slug,
     name: clean(row.full_name) ?? "Mentorle mentor",
     role: [role, company].filter(Boolean).join(" · "),

@@ -19,7 +19,15 @@ export const paymentCopy = {
   session: { title: "You’re booked", body: "We’ve emailed you and your mentor the details and the meeting link.", cta: "Go to My sessions" },
   event: { title: "You’re registered", body: "We’ll send you the details before the event.", cta: "Back to the event" },
   membership: { title: (plan: string) => `Welcome to ${plan}`, body: (until: string) => `Your pass is active until ${until}.`, cta: "Find a mentor", account: "See your plan" },
+  order: {
+    title: (orderNumber: string) => `Order ${orderNumber} confirmed`,
+    ebook: "Your e-book is ready to download in My orders, and we’ve emailed you the receipt.",
+    paperback: "We’ve emailed you the receipt and will send the tracking link once your book is dispatched.",
+    cta: "Go to My orders",
+    more: "Browse more books",
+  },
   paid: (amount: string) => `Paid ${amount}`,
 };
 
-export const formatRupees = (amount: number) => `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+// Whole rupees without decimals (₹500); otherwise two places (₹3,773.70).
+export const formatRupees = (amount: number) => `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;

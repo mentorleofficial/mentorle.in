@@ -41,6 +41,11 @@ function Status() {
       const { data } = await browserSupabase().from("sessions").select("title, scheduled_at").eq("id", result.session_id).maybeSingle();
       return data ? { ...result, title: data.title, detail: formatEventDateTime(data.scheduled_at) } : result;
     }
+    if (result.kind === "order" && result.order_id) {
+      // "title" carries the fulfilment here: e-book orders can be downloaded at once.
+      const { data } = await browserSupabase().from("orders").select("fulfilment").eq("id", result.order_id).maybeSingle();
+      return { ...result, title: data?.fulfilment === "digital" ? "ebook" : "paperback" };
+    }
     if (result.kind === "membership") {
       const plan = await fetchMyPlan().catch(() => null);
       return plan?.active ? { ...result, title: plan.planName, detail: plan.periodEnd ? formatEventDate(plan.periodEnd) : "" } : result;
@@ -136,6 +141,17 @@ function Status() {
         </Link>
         <Link href="/account#plan" className={outlineButtonClasses()}>
           {copy.membership.account}
+        </Link>
+      </AccountNotice>
+    );
+  if (outcome.kind === "order")
+    return (
+      <AccountNotice title={copy.order.title(outcome.order_number ?? "")} body={`${outcome.title === "ebook" ? copy.order.ebook : copy.order.paperback} ${paid}.`}>
+        <Link href="/orders" className={buttonClasses("brand")}>
+          {copy.order.cta}
+        </Link>
+        <Link href="/books" className={outlineButtonClasses()}>
+          {copy.order.more}
         </Link>
       </AccountNotice>
     );

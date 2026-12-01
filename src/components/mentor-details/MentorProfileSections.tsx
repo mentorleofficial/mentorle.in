@@ -16,7 +16,7 @@ const title = "mt-5 text-[2.25rem] leading-[1.08] font-medium tracking-[-0.03em]
 const body = "text-lg leading-[1.875rem] text-muted";
 const card = "border border-line bg-white";
 
-function SectionHead({ id, eyebrowText, titleText }: { id: string; eyebrowText: string; titleText: string }) {
+export function SectionHead({ id, eyebrowText, titleText }: { id: string; eyebrowText: string; titleText: string }) {
   return (
     <div data-animate="stagger">
       <p className={eyebrow}>{eyebrowText}</p>
@@ -27,7 +27,7 @@ function SectionHead({ id, eyebrowText, titleText }: { id: string; eyebrowText: 
   );
 }
 
-function Section({ id, children, surface = false }: { id: string; children: ReactNode; surface?: boolean }) {
+export function Section({ id, children, surface = false }: { id: string; children: ReactNode; surface?: boolean }) {
   return (
     <section aria-labelledby={id} className={`border-t border-line py-16 md:py-[4.75rem] ${surface ? "bg-surface" : "bg-white"}`}>
       <div className="container-page">{children}</div>

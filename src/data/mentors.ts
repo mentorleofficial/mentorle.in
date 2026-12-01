@@ -1,5 +1,6 @@
 // A directory card, built from the platform's list_public_mentors() row (src/lib/mentors/queries.ts).
 export type Mentor = {
+  userId?: string; // the platform account (links books and other resources to their author)
   slug: string;
   name: string;
   role: string; // "Head of Product · Microsoft"; empty when the mentor set neither

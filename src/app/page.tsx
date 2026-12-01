@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { AboutStats } from "@/components/home/AboutStats";
 import { CareerComparison } from "@/components/home/CareerComparison";
 import { Hero } from "@/components/home/Hero";
+import { HomeBooks } from "@/components/home/HomeBooks";
 import { HomeFaq } from "@/components/home/HomeFaq";
 import { LifeAtMentorle } from "@/components/home/LifeAtMentorle";
 import { LiveGatherings } from "@/components/home/LiveGatherings";
@@ -45,6 +46,7 @@ export default function HomePage() {
         }
       />
       <MentorCommunity />
+      <HomeBooks />
       <MentorStories />
       <MentorBanner />
       <CareerComparison />

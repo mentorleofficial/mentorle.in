@@ -4,6 +4,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { isModalRoute } from "@/lib/routes";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -35,6 +37,11 @@ function whenHydrated(callback: () => void) {
 
 export function ScrollAnimations() {
   const pathname = usePathname();
+  // The page the animations belong to. Opening a modal route (a book, log in…) changes the URL but not the page
+  // behind it, so it keeps the current page; otherwise every animation behind the modal would revert and replay,
+  // which looks like the page reloading. Closing the modal returns to the same page, so nothing replays either.
+  const [page, setPage] = useState(pathname);
+  if (page !== pathname && !isModalRoute(pathname)) setPage(pathname);
 
   useGSAP(
     () => {
@@ -164,7 +171,7 @@ export function ScrollAnimations() {
         mm?.revert();
       };
     },
-    { dependencies: [pathname], revertOnUpdate: true },
+    { dependencies: [page], revertOnUpdate: true },
   );
 
   return null;

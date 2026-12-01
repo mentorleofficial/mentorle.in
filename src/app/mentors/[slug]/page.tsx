@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MentorBanner } from "@/components/home/MentorBanner";
+import { MentorBooks } from "@/components/mentor-details/MentorBooks";
 import { MentorAbout, MentorExpertise, MentorExperience, MentorHero, MentorSessions } from "@/components/mentor-details/MentorProfileSections";
 import { mentorDetailCopy } from "@/data/mentor-details";
 import { getMentorProfile, getMentorSlugs } from "@/lib/mentors/queries";
@@ -39,6 +40,7 @@ async function MentorView({ slug }: { slug: string }) {
       <MentorHero mentor={mentor} />
       <MentorAbout mentor={mentor} />
       <MentorSessions mentor={mentor} />
+      <MentorBooks mentor={mentor} />
       <MentorExpertise mentor={mentor} />
       <MentorExperience mentor={mentor} />
       <MentorBanner title={banner.title} primaryCta={banner.primaryCta} secondaryCta={banner.secondaryCta} />

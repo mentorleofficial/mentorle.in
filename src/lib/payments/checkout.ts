@@ -3,14 +3,17 @@
 import { load } from "@cashfreepayments/cashfree-js";
 import { browserSupabase } from "@/lib/supabase/browser";
 
-// Paying for a session, an event or a pass. The platform's cashfree-create-order works out the price (with the
+// Paying for a session, an event, a pass or a book. The platform's cashfree-create-order works out the price (with the
 // member discount) and holds a session's slot; this sends the browser to Cashfree's hosted checkout, which
 // comes back to /pay-return → /payments/status, where cashfree-verify-order confirms and delivers it.
 
 export type CheckoutItem =
   | { kind: "session"; offeringId: string; startsAt: string; notes?: string }
   | { kind: "event"; eventId: string }
-  | { kind: "membership"; planId: string };
+  | { kind: "membership"; planId: string }
+  | { kind: "order"; formatId: string; contact: { name: string; phone: string }; shipping?: ShippingAddress | null };
+
+export type ShippingAddress = { name: string; phone: string; line1: string; line2?: string; city: string; state: string; pincode: string };
 
 export class CheckoutError extends Error {
   constructor(
@@ -41,7 +44,9 @@ export async function startCheckout(item: CheckoutItem) {
       ? { kind: "session", offering_id: item.offeringId, scheduled_at: item.startsAt, notes: item.notes ?? "" }
       : item.kind === "event"
         ? { kind: "event", event_id: item.eventId }
-        : { kind: "membership", plan_id: item.planId };
+        : item.kind === "order"
+          ? { kind: "order", format_id: item.formatId, contact: item.contact, shipping: item.shipping ?? null }
+          : { kind: "membership", plan_id: item.planId };
   const { data, error } = await browserSupabase().functions.invoke<Order>("cashfree-create-order", {
     body: { ...body, return_url: `${window.location.origin}/pay-return?order_id={order_id}` },
   });
@@ -60,11 +65,13 @@ export async function startCheckout(item: CheckoutItem) {
 
 export type PaymentOutcome = {
   status: "paid" | "pending" | "failed" | "created" | "refunded";
-  kind: "session" | "event" | "membership" | string;
+  kind: "session" | "event" | "membership" | "order" | string;
   amount: number;
   session_id?: string | null;
   registration_id?: string | null;
   membership_id?: string | null;
+  order_id?: string | null;
+  order_number?: string | null;
   needs_refund?: boolean;
 };
 

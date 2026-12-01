@@ -19,6 +19,7 @@ export const primaryNav: NavLink[] = [
   { label: "Community", href: "/community" },
   { label: "Events", href: "/events" },
   { label: "Offers", href: "/offers" },
+  { label: "Books", href: "/books" },
   { label: "Pricing", href: "/pricing" },
 ];
 
@@ -35,6 +36,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: "Mentorle Plus", href: "/pricing" },
       { label: "Events & Summits", href: "/events" },
       { label: "Student Offers", href: "/offers" },
+      { label: "Mentorle Books", href: "/books" },
       { label: "Become a Mentor", href: BECOME_A_MENTOR_PATH },
     ],
   },

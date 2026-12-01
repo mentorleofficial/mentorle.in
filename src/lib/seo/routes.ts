@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 // A new page is public, and in the sitemap, unless it's listed here.
 
 // Signed-in, mid-flow and one-off pages. Prefixes: "/payments/" covers /payments/status.
-export const PRIVATE_ROUTES = ["/api/", "/account", "/sessions", "/onboarding", "/payments/", "/pay-return", "/reset-password", "/forgot-password", "/live", "/jobs/"];
+export const PRIVATE_ROUTES = ["/api/", "/account", "/sessions", "/onboarding", "/payments/", "/pay-return", "/reset-password", "/forgot-password", "/live", "/jobs/", "/orders"];
 
 export const isPrivateRoute = (path: string) =>
   PRIVATE_ROUTES.some((route) => (route.endsWith("/") ? path.startsWith(route) || `${path}/` === route : path === route || path.startsWith(`${route}/`)));
@@ -19,6 +19,7 @@ export const ROUTE_RANK: Record<string, Rank> = {
   "/events": { priority: 0.9, changeFrequency: "daily" },
   "/pricing": { priority: 0.8, changeFrequency: "monthly" },
   "/offers": { priority: 0.8, changeFrequency: "weekly" },
+  "/books": { priority: 0.8, changeFrequency: "weekly" },
   "/become-a-mentor": { priority: 0.7, changeFrequency: "monthly" },
   "/community": { priority: 0.7, changeFrequency: "monthly" },
   "/enterprise": { priority: 0.6, changeFrequency: "monthly" },
@@ -33,3 +34,4 @@ export const ROUTE_RANK: Record<string, Rank> = {
 export const DEFAULT_RANK: Rank = { priority: 0.5, changeFrequency: "monthly" };
 export const MENTOR_RANK: Rank = { priority: 0.7, changeFrequency: "weekly" };
 export const EVENT_RANK: Rank = { priority: 0.6, changeFrequency: "weekly" };
+export const BOOK_RANK: Rank = { priority: 0.6, changeFrequency: "weekly" };
