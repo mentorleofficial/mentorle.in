@@ -2,13 +2,15 @@ import Link from "next/link";
 import { prefetchFor } from "@/lib/routes";
 import type { ReactNode } from "react";
 
-export type ButtonVariant = "light" | "ghost" | "brand" | "dark";
+export type ButtonVariant = "light" | "ghost" | "brand" | "dark" | "outline";
 
 const variantClasses: Record<ButtonVariant, string> = {
   light: "bg-white text-ink border-white hover:bg-white/85",
   ghost: "bg-black/20 text-white border-white/30 hover:bg-white/10 hover:border-white/60",
   brand: "bg-brand text-white border-brand hover:bg-brand-dark hover:border-brand-dark",
   dark: "bg-ink text-white border-ink hover:bg-black",
+  // Secondary action on light backgrounds (the forms' outlineButtonClasses, usable from server components).
+  outline: "bg-white text-ink border-ink hover:bg-ink hover:text-white",
 };
 
 export const buttonClasses = (variant: ButtonVariant = "light", className = "") =>

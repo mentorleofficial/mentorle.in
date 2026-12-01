@@ -2,10 +2,12 @@
 // Every static page route in src/app; src/app/sitemap.ts filters out the private ones (src/lib/seo/routes.ts).
 export const APP_ROUTES = [
   "/",
+  "/about",
   "/account",
   "/become-a-mentor",
   "/books",
   "/community",
+  "/contact",
   "/enterprise",
   "/events",
   "/forgot-password",

@@ -161,6 +161,32 @@ export function ScrollAnimations() {
           });
         });
 
+        // Lists read one point at a time (About → What We Do, beside a sticky title). Side by side (lg+), every point
+        // waits faded and comes into full focus as it scrolls into the reading area (scrubbed, so scrolling back
+        // reverses it). Stacked, each point simply fades up as it arrives. Nothing moves for reduced motion.
+        mm.add("(prefers-reduced-motion: no-preference) and (min-width: 64rem)", () => {
+          gsap.utils.toArray<HTMLElement>('[data-animate="steps"]').forEach((list) => {
+            for (const item of [...list.children] as HTMLElement[]) {
+              gsap.fromTo(
+                item,
+                { autoAlpha: 0.2, y: 24 },
+                { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: { trigger: item, start: "top 80%", end: "top 50%", scrub: 0.4 } },
+              );
+            }
+          });
+        });
+        mm.add("(prefers-reduced-motion: no-preference) and (max-width: 63.99rem)", () => {
+          gsap.utils.toArray<HTMLElement>('[data-animate="steps"]').forEach((list) => {
+            for (const item of [...list.children] as HTMLElement[]) {
+              gsap.fromTo(
+                item,
+                { autoAlpha: 0, y: 32 },
+                { autoAlpha: 1, y: 0, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: item, start: "top 88%", toggleActions: PLAY_ONCE } },
+              );
+            }
+          });
+        });
+
         // GSAP now holds the hidden state inline; dropping the class means anything it doesn't manage can never stay invisible.
         document.documentElement.classList.remove("js-motion");
         ScrollTrigger.refresh();

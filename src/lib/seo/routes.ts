@@ -21,6 +21,8 @@ export const ROUTE_RANK: Record<string, Rank> = {
   "/offers": { priority: 0.8, changeFrequency: "weekly" },
   "/books": { priority: 0.8, changeFrequency: "weekly" },
   "/become-a-mentor": { priority: 0.7, changeFrequency: "monthly" },
+  "/about": { priority: 0.6, changeFrequency: "monthly" },
+  "/contact": { priority: 0.5, changeFrequency: "yearly" },
   "/community": { priority: 0.7, changeFrequency: "monthly" },
   "/enterprise": { priority: 0.6, changeFrequency: "monthly" },
   "/speaker-hub": { priority: 0.6, changeFrequency: "monthly" },

@@ -52,6 +52,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     title: "Company",
     links: [
       { label: "About Us", href: "/about" },
+      { label: "Contact", href: "/contact" },
       { label: "Community Guidelines", href: "/community-guidelines" },
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Service", href: "/terms" },
@@ -64,7 +65,10 @@ export const legalLinks: NavLink[] = [
   { label: "Terms of Service", href: "/terms" },
 ];
 
-// Mentorle's social profiles (footer). Facebook and YouTube aren't used. A profile without a URL is hidden.
+// Mentorle's YouTube channel: linked from the About and Contact pages (not the footer icons).
+export const YOUTUBE_URL = "https://www.youtube.com/channel/UC7ZosxbOuEeDjcepaYWJTtQ";
+
+// Mentorle's social profiles (footer). Facebook and YouTube aren't used there. A profile without a URL is hidden.
 const SOCIAL_PROFILES = [
   { label: "Instagram", icon: "/homepage/footer/instagram.svg", href: "https://www.instagram.com/mentorleofficial/", width: 35, height: 35 },
   { label: "LinkedIn", icon: "/homepage/footer/linkedin.svg", href: "https://in.linkedin.com/company/mentorlee", width: 33, height: 33 },
@@ -80,6 +84,9 @@ export const company = {
   tagline: "A global community of mentors and leaders shaping the future of how the world builds and learns.",
   // As in the Privacy Policy (DPDP notice, effective September 2, 2026).
   support: "support@mentorle.in",
+  phone: "+91 9888409232",
+  // Registered office (Contact page).
+  address: "MOH. Sukhiabad, Near Baba Balak Nath Mandir, Hoshiarpur, Punjab – 146001, India",
   grievance: {
     officer: "Rachit Jain",
     email: "support@mentorle.in",

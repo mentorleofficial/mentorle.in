@@ -413,3 +413,27 @@ No Figma. Brief: the user's message plus the wireframe `mentorle-context/Mentorl
 | BO11 | Catalogue search and pages | User: a search field with the categories; pagination at 15 a page, filling the row. | Search by title, author, blurb or category. About 15 a page, rounded to whole rows (15 or 16 by column count); page numbers when there's more than one page. | Built |
 | BO12 | Categories | User: admin creates categories and assigns them from the books list. | Admin → Books: a Category dropdown on each row, and a Categories card to add, rename (the URL part stays), reorder and delete (books are left without one). Tabs show only categories with a published book. | Built |
 | BO13 | Homepage books | User: no half-empty row on tablets; "View all books". | 3 featured books; a 4th only on the 2-column tablet grid. Button "View all books". | Built |
+
+## 22. About (`/about`) — built 2026-12-01
+
+No Figma. Copy and rough layout from the wireframe `mentorle-context/about (1).html`, built in the site's patterns (dark band hero, title-left/text-right rows, alternating dots and grey sections, square cards).
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| AB1 | Hero | Wireframe: sentence-case "About Mentorle", large photo, "Mentorle on YouTube" link (its script could embed a video by id; none was given). | The account/legal dark band (14px uppercase eyebrow, 48px title), the photo at the container width, and the YouTube link (channel) under it. No embedded video. | Check with senior |
+| AB2 | Photos | Wireframe images (660px hero, 400px and 250px portraits). | Used as supplied (`public/about/`). They look soft at desktop size; higher-resolution versions (hero ≥ 2000px wide, portraits ≥ 900px) can replace them at the same paths. | Need assets |
+| AB3 | Leadership | Three people in a row. | Three white cards on grey (mentor-card photo ratio); on tablets one card per row with the photo beside the text, so there's no half-empty row. | Built |
+| AB4 | Call to action | "Contact Mentorle" + "Explore mentorship". | Brand button to /contact and an outline button (new `ButtonLink` `outline` variant) to /mentors. | Built |
+| AB5 | What We Do | User (2026-12-01): heading still while the points scroll one by one, when side by side. | From lg the title is sticky (8rem from the top) and each point comes into focus as it reaches the reading area (`data-animate="steps"`); stacked, points fade up one at a time. | Built |
+
+## 23. Contact (`/contact`) — built 2026-12-01
+
+No Figma. Copy and rough layout from the wireframe `mentorle-context/contact (1).html`.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| CO1 | Form | Wireframe: "Open email draft" (opens the visitor's email app). Then the user (2026-12-01): do what's best for where the data goes. | Messages are saved on the platform (`submit_contact_message`, platform migration `20261201120000_contact_messages`): admins get a bell notification and work through them on Admin → Messages (new → replied → closed, internal note, "Reply by email"). A copy goes to support@mentorle.in with Reply-To set to the sender (`send-contact-email`, once per message). 3 messages an hour per address, 30 overall. The visitor sees "Message sent" on the page; no automatic acknowledgement email (it would let anyone send mail to any address). | Built |
+| CO2 | Enquiry types | Five types; "How Can We Help?" rows link to the form. | Each row selects its type in the form and scrolls up to it. `/contact?enquiry=students|mentors|universities|partnerships|general` preselects too; Enterprise's "Contact Sales" uses `partnerships`. | Built |
+| CO3 | Company name | Wireframe: "Altiora Edtech Learning (OPC) Private Limited". | Uses the site's single legal name (`company.legalName`: "AltioraEdtech Learning (OPC) Pvt. Ltd.", as in the footer and legal pages). Change it in `site.ts` if the wireframe spelling is the registered one. | Check with senior |
+| CO4 | Social links | LinkedIn, Instagram, YouTube. | As in the wireframe (X, which is in the footer, isn't listed here). | Check with senior |
+| CO5 | Footer | Wireframe footer has Contact and "Cancellation and Refund Policy". | Added "Contact" to the footer's Company column. No refund policy page exists yet, so it isn't linked. | Open |
