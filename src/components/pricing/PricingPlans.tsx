@@ -1,4 +1,5 @@
 import { PlanCard } from "@/components/pricing/PlanCard";
+import { PolicyNote } from "@/components/payments/PolicyNote";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { planCopy, pricingPage } from "@/data/pricing";
 import { getPlans } from "@/lib/plans/queries";
@@ -40,8 +41,7 @@ export async function PricingPlans({ header, className = "pt-16 pb-16 md:py-24 l
           </div>
         )}
         <p data-animate="fade-up" className="mx-auto mt-10 max-w-[60rem] text-center text-base text-ink md:mt-12">
-          {terms.lead} <strong className="font-semibold">{terms.emphasis}</strong>
-          {terms.tail}
+          {terms.lead} <PolicyNote before={terms.agree} />
         </p>
       </div>
     </section>

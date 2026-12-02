@@ -31,6 +31,9 @@ export const ROUTE_RANK: Record<string, Rank> = {
   "/login": { priority: 0.3, changeFrequency: "yearly" },
   "/privacy": { priority: 0.2, changeFrequency: "yearly" },
   "/terms": { priority: 0.2, changeFrequency: "yearly" },
+  "/mentor-terms": { priority: 0.2, changeFrequency: "yearly" },
+  "/cancellation-and-refund-policy": { priority: 0.2, changeFrequency: "yearly" },
+  "/community-guidelines": { priority: 0.3, changeFrequency: "yearly" },
 };
 
 export const DEFAULT_RANK: Rank = { priority: 0.5, changeFrequency: "monthly" };

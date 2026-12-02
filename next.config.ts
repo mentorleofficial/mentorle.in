@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
       { source: "/private-policy", destination: "/privacy", permanent: true },
       { source: "/dpdp-compliance", destination: "/privacy", permanent: true },
       { source: "/terms-of-service", destination: "/terms", permanent: true },
+      { source: "/terms-and-conditions", destination: "/terms", permanent: true },
+      { source: "/refund-policy", destination: "/cancellation-and-refund-policy", permanent: true },
+      { source: "/cancellation-policy", destination: "/cancellation-and-refund-policy", permanent: true },
     ];
   },
   images: {

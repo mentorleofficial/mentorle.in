@@ -35,7 +35,7 @@ export const authCopy = {
     passwordHint: `At least ${MIN_PASSWORD_LENGTH} characters.`,
     terms: {
       before: "I agree to Mentorle’s",
-      terms: { label: "Terms", href: "/terms" },
+      terms: { label: "Terms & Conditions", href: "/terms" },
       and: "and",
       privacy: { label: "Privacy Policy", href: "/privacy" },
     },

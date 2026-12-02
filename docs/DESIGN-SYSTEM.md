@@ -227,13 +227,17 @@ Form state uses `useZodForm` (`src/lib/forms/`). Errors show after blur or submi
 - **`StickyActions`** (`components/ui/StickyActions.tsx`) wraps a step's action row. When a step is still taller than the screen (phones, the onboarding review), the row stays pinned to the bottom of the scrolling overlay on white, with a hairline above that shows only while it's pinned.
 - The onboarding review lists short answers two per row from `sm` and long ones (bio, goals) at full width after them, clamped to 3 lines. Step 5 puts GitHub and Portfolio side by side under a full-width LinkedIn.
 
-`/privacy`, `/terms`, `components/legal/LegalPage.tsx`, text in `src/data/legal.ts`; no Figma):
+`/privacy`, `/terms`, `/mentor-terms`, `/cancellation-and-refund-policy`, `/community-guidelines`; `components/legal/LegalPage.tsx`, one file per document in `src/data/legal/`; no Figma):
 - **Header:** a `bg-ink` band (the event hero without a photo): 14px uppercase "LEGAL" at `white/75`, the hero headline scale (34 → 48px), an 16/18px subtitle at `white/90`, and "Effective <date>" at 14px. Same top padding as the event hero so it clears the header.
 - **Body:** `bg-white`, `container-page`. From `lg` a 15rem sticky "On this page" list (left hairline, links turn their left border `brand` on hover) beside a `max-w-[48rem]` text column; below `lg` one column, no list.
 - **Facts box:** `bg-surface` + `border-line`, 2 columns from `sm` (long values span both): 14px `ink-soft` label over a 16px `ink` value.
 - **Sections:** separated by a top hairline (`border-line`, 36–40px above the heading). Heading at the card-title scale (20 → 24px, 500). Body 16px, line height 1.8125, `text-ink/85`. A short "Label:" at the start of a paragraph or list item is set `font-medium text-ink`. Lists use the event pages' 4px square `ink-soft` bullets.
 - **Tables:** from `md` a bordered table (`border-line`, `bg-surface` header, 15px text, first column medium); on phones each row is a bordered card with the column names as 14px labels.
-- Ends with the copyright line (14px `ink-soft`).
+- **Blocks:** a section's content is an ordered list of blocks: paragraphs, square-bullet lists, numbered lists (medium `ink` numbers, right-aligned in a 20px column), 18px medium sub-headings ("A. Personal and Account Information") and tables. Subtitle, dates, facts box and closing are optional; "Last updated" shows only when it differs from "Effective".
+- **Cross-links:** mentions of another policy ("Privacy Policy", "Community Guidelines", "Cancellation and Refund Policy"…, `LEGAL_PAGES` in `src/data/legal/shared.ts`), support@ addresses and https://mentorle.in become medium underlined links; a document's mentions of itself stay plain.
+- Ends with bold closing lines ("Mentorle – Right Connections. Real Opportunities.") and the copyright line (14px `ink-soft`).
+
+**Policy note at checkout** (`components/payments/PolicyNote.tsx`, copy `policyNoteCopy` in `src/data/payments.ts`): "By paying, you agree to our Terms & Conditions and Cancellation and Refund Policy." in the checkout's 12px `ink-soft` note line (book checkout, paid session, paid event) and the pricing terms line ("By buying a pass, …"), links underlined and opening in a new tab.
 
 **Event detail** (`/events/<slug>`, `components/event-detail/`, types and copy in `src/data/event-details.ts`, rows from `events_programs` via `src/lib/events/queries.ts`):
 - **Hero (`EventHero`):** left-aligned, 520px tall on desktop, no overlay (the exported background is already blurred and dark). It holds a 15px breadcrumb with a back arrow, then a 36px status chip (`bg-[#fff0ea]`, brand text, check icon when completed) with the event kind beside it. Below those come the 48px title, a 20px subtitle and a 16px "Hosted by" line at `white/85`.

@@ -4,7 +4,7 @@ import { privacyPolicy } from "@/data/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How Mentorle (AltioraEdtech Learning (OPC) Pvt. Ltd.) collects, uses and protects personal data under India's DPDP Act, and your rights.",
+  description: "How Mentorle collects, uses, stores, shares and protects personal information, and the choices and rights you have.",
 };
 
 export default function PrivacyPage() {

@@ -54,15 +54,17 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: "About Us", href: "/about" },
       { label: "Contact", href: "/contact" },
       { label: "Community Guidelines", href: "/community-guidelines" },
+      { label: "Cancellation & Refund Policy", href: "/cancellation-and-refund-policy" },
       { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Service", href: "/terms" },
+      { label: "Terms & Conditions", href: "/terms" },
+      { label: "Mentor Terms", href: "/mentor-terms" },
     ],
   },
 ];
 
 export const legalLinks: NavLink[] = [
   { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Service", href: "/terms" },
+  { label: "Terms & Conditions", href: "/terms" },
 ];
 
 // Mentorle's YouTube channel: linked from the About and Contact pages (not the footer icons).

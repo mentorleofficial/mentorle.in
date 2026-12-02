@@ -437,3 +437,18 @@ No Figma. Copy and rough layout from the wireframe `mentorle-context/contact (1)
 | CO3 | Company name | Wireframe: "Altiora Edtech Learning (OPC) Private Limited". | Uses the site's single legal name (`company.legalName`: "AltioraEdtech Learning (OPC) Pvt. Ltd.", as in the footer and legal pages). Change it in `site.ts` if the wireframe spelling is the registered one. | Check with senior |
 | CO4 | Social links | LinkedIn, Instagram, YouTube. | As in the wireframe (X, which is in the footer, isn't listed here). | Check with senior |
 | CO5 | Footer | Wireframe footer has Contact and "Cancellation and Refund Policy". | Added "Contact" to the footer's Company column. No refund policy page exists yet, so it isn't linked. | Open |
+
+## 24. Legal and policy pages — updated 2026-12-01
+
+No Figma. Text from the client's PDF ("Mentorle _ The builder network & career launchpad…", all effective 26 November 2026), word for word, in the existing legal page template. Plan: `local-docs/legal-pages-plan.md`.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| LG1 | Privacy Policy, Terms | New versions replace the September 2026 DPDP notice and Terms of Service. | `/privacy` (13 sections) and `/terms` (21 sections, now titled "Terms & Conditions"; footer and signup labels updated). | Built |
+| LG2 | New pages | Mentor Terms, Cancellation and Refund Policy, Community Guidelines. | `/mentor-terms`, `/cancellation-and-refund-policy` (`/refund-policy` and `/cancellation-policy` redirect), `/community-guidelines`; all in the footer's Company column. | Built |
+| LG3 | Company name | User: change it only in these documents. | The documents keep their spelling ("Altiora Edtech Learning (OPC) Private Limited"); the rest of the site keeps "AltioraEdtech Learning (OPC) Pvt. Ltd." (`company.legalName`). Worth aligning once the registered spelling is confirmed. | Check with senior |
+| LG4 | Pricing refund line | The pricing page promised "Refunds within 7 days of purchase, provided no member benefit has been used" (placeholder P7), which the new policy doesn't contain. | Replaced with "By buying a pass, you agree to our Terms & Conditions and Cancellation and Refund Policy." | Check with senior |
+| LG5 | Checkout notes | Payment gateways expect the refund policy where people pay. | "By paying, you agree to our Terms & Conditions and Cancellation and Refund Policy." under the book, paid session and paid event checkouts. | Built |
+| LG6 | Mentor Terms acceptance | User: compulsory when applying. | Platform application form: required checkbox (Mentor Terms & Conditions, Terms & Conditions, Privacy Policy, linked to mentorle.in); acceptance time and version stored on the application and shown in Admin → Applications; the database refuses a submission or resubmission without it (platform migration `20261201130000_mentor_terms_acceptance`). "Read the Mentor Terms" button on Become a Mentor's FAQ. | Built |
+| LG7 | Platform privacy policy | User: update it. | v2.0 with the full new text and a link to mentorle.in/privacy, ready as `local-docs/platform-privacy-policy-v2.sql` (or paste `platform-privacy-policy-v2.md` in Admin → Settings). Not applied to production yet. | Open |
+

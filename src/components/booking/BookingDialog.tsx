@@ -15,6 +15,7 @@ import { SlotTakenError, bookingService } from "@/lib/booking/service";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { formatClock, formatEventDay, istDayKey } from "@/lib/dates";
 import { CheckoutError, startCheckout } from "@/lib/payments/checkout";
+import { PolicyNote } from "@/components/payments/PolicyNote";
 import { discounted, useMyPlan } from "@/lib/payments/membership";
 import { prefetchFor } from "@/lib/routes";
 
@@ -377,7 +378,11 @@ export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: Bo
                 >
                   {!paid ? copy.confirm.submit : useFree ? copy.confirm.bookFree : copy.confirm.pay(formatPrice(payable))}
                 </SubmitButton>
-                {paid && !useFree && <p className="text-xs leading-snug text-ink-soft">{copy.confirm.payNote}</p>}
+                {paid && !useFree && (
+                  <p className="text-xs leading-snug text-ink-soft">
+                    {copy.confirm.payNote} <PolicyNote />
+                  </p>
+                )}
               </>
             )}
             <button

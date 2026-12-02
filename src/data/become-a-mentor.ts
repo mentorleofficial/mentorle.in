@@ -117,6 +117,8 @@ export const becomeAMentorPage = {
     eyebrow: "FAQ",
     title: "Good to know.",
     description: "Everything you need to know before you apply to become a mentor on Mentorle.",
+    // Mentors accept these when they apply on the platform.
+    terms: { label: "Read the Mentor Terms", href: "/mentor-terms" },
     // Only the first answer is in the design; the other three are placeholder copy based on the platform's
     // mentor rules (logged in SPEC-VS-DESIGN).
     items: [
