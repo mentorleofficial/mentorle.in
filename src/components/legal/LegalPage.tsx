@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LEGAL_PAGES, legalCopy } from "@/data/legal";
 import type { LegalBlock, LegalDocument, LegalSection, LegalTable } from "@/data/legal";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageSchemas } from "@/lib/seo/schema";
 
 // The legal and policy pages (Privacy Policy, Terms & Conditions, Mentor Terms, Cancellation and Refund Policy,
 // Community Guidelines). No Figma: built from the site's patterns. A dark header band (the event hero without a
@@ -166,6 +168,7 @@ export function LegalPage({ document, children }: { document: LegalDocument; chi
   ].filter(Boolean);
   return (
     <>
+      <JsonLd data={pageSchemas("WebPage", { title: document.title, path: document.href })} />
       <section aria-labelledby="legal-title" className="bg-ink text-white">
         <div className="container-page pt-28 pb-12 md:pt-[10.5rem] md:pb-16 xl:pt-[12.125rem]">
           <p data-hero="1" className="text-sm tracking-[0.06em] text-white/75 uppercase">

@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import { AccountBand } from "@/components/account/AccountBand";
 import { AccountSettings } from "@/components/account/AccountSettings";
 import { accountCopy } from "@/data/account";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/account",
   title: accountCopy.title,
-  robots: { index: false },
-};
+  noindex: true,
+});
 
 // The band is static; the forms load in the browser for the signed-in mentee.
 export default function AccountPage() {

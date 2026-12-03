@@ -12,7 +12,8 @@
     "routes": "node scripts/generate-routes.mjs",
     "images": "node scripts/convert-to-webp.mjs",
     "offers:logos": "node scripts/offer-logos.mjs",
-    "offers:check": "node scripts/check-offers.mjs"
+    "offers:check": "node scripts/check-offers.mjs",
+    "seo:check": "node scripts/seo-check.mjs"
   },
   "dependencies": {
     "@cashfreepayments/cashfree-js": "^1.0.7",

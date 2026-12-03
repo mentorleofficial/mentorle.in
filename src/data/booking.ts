@@ -59,6 +59,11 @@ export const bookingCopy = {
     taken: "That time was just taken. Please pick another.",
     generic: "Couldn’t book this session. Please try again.",
   },
+  // The offering changed since the mentor page loaded (read again when the dialog opens).
+  live: {
+    priceChanged: (price: string) => `The price of this session has changed. It’s now ${price}.`,
+    gone: { title: "Session not available", body: "The mentor isn’t offering this session any more. Have a look at their other sessions.", close: "Back to the profile" },
+  },
   // Session cards
   card: {
     unavailable: "Not taking bookings yet",

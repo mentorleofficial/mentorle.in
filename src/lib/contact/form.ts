@@ -4,6 +4,7 @@ import { z } from "zod";
 import { contactPage, ENQUIRY_TYPES, type EnquiryType } from "@/data/contact";
 import { EMAIL_PATTERN, validPhone } from "@/lib/auth/schema";
 import { browserSupabase } from "@/lib/supabase/browser";
+import { track } from "@/lib/analytics";
 
 // The Contact page form → the platform's submit_contact_message() (public; it checks the fields again, limits
 // repeat messages and notifies admins, who handle them on Admin → Messages). The site then asks send-contact-email
@@ -45,6 +46,7 @@ export async function sendContactMessage(values: ContactValues) {
     const hint = (error as { hint?: string }).hint;
     throw new ContactMessageError(hint === "rate_limited" || hint === "invalid_email" ? hint : "unknown");
   }
+  track({ name: "generate_lead", params: { lead_source: "contact_form", enquiry: values.enquiry } });
   // The copy to the support inbox. Not awaited for the visitor: the message is saved and admins are notified in the
   // panel whether or not this email goes out.
   void supabase.functions.invoke("send-contact-email", { body: { message_id: id } }).catch(() => undefined);

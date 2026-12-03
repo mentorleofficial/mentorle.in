@@ -12,9 +12,9 @@ export type AboutLeader = { name: string; role: string; bio: string; photo: Phot
 
 export const aboutPage = {
   meta: {
-    title: "About Mentorle",
+    title: "About Us",
     description:
-      "Mentorle is a career growth and opportunity platform connecting ambitious students and emerging professionals with mentors, practical learning and real opportunities, especially across Tier-2 and Tier-3 cities.",
+      "Mentorle connects ambitious students and early-career professionals with mentors, practical learning and real opportunities, especially in Tier-2 and Tier-3 cities.",
   },
   hero: {
     eyebrow: "About Mentorle",

@@ -11,7 +11,20 @@ import { formatEventDate, formatEventDateTime } from "@/lib/dates";
 import { verifyOrder } from "@/lib/payments/checkout";
 import type { PaymentOutcome } from "@/lib/payments/checkout";
 import { fetchMyPlan } from "@/lib/payments/membership";
+import { track } from "@/lib/analytics";
 import { browserSupabase } from "@/lib/supabase/browser";
+
+// GA4 purchase, once per order (a refresh of this page doesn't count it again).
+function trackPurchase(orderId: string, result: PaymentOutcome) {
+  const key = `mentorle-ga-purchase:${orderId}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // storage blocked: send it anyway
+  }
+  track({ name: "purchase", params: { transaction_id: orderId, value: result.amount, currency: "INR", item_category: result.kind } });
+}
 
 const POLL_MS = 2500;
 const SLOW_AFTER_MS = 20_000;
@@ -70,6 +83,7 @@ function Status() {
           setOutcome(result);
           return;
         }
+        if (result.status === "paid") trackPurchase(orderId, result);
         const shown = await describe(result);
         if (live) setOutcome(shown);
       } catch {

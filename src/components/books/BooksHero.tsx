@@ -4,8 +4,10 @@ import { booksPage, type Book } from "@/data/books";
 const copy = booksPage.hero;
 
 // The dark band of pages without a hero photo, with three covers fanned out on the right (the wireframe's stacked
-// covers), from md up.
-export function BooksHero({ books }: { books: Book[] }) {
+// covers), from md up. Under a book's own page (/books/<slug>) the book is the page's heading, so the band's title
+// drops to an h2 there (`behindBook`).
+export function BooksHero({ books, behindBook = false }: { books: Book[]; behindBook?: boolean }) {
+  const Title = behindBook ? "h2" : "h1";
   const fan = books.filter((book) => book.coverUrl).slice(0, 3);
   const place = ["left-0 top-[12%] -rotate-[8deg]", "left-1/2 top-0 z-10 -translate-x-1/2", "right-0 top-[12%] rotate-[8deg]"];
   return (
@@ -15,9 +17,9 @@ export function BooksHero({ books }: { books: Book[] }) {
           <p data-hero="1" className="text-sm tracking-[0.06em] text-white/75 uppercase">
             {copy.eyebrow}
           </p>
-          <h1 id="books-title" data-hero="2" className="mt-4 max-w-[48rem] text-[2.125rem] leading-[1.18] font-medium tracking-[-0.01em] whitespace-pre-line md:text-5xl">
+          <Title id="books-title" data-hero="2" className="mt-4 max-w-[48rem] text-[2.125rem] leading-[1.18] font-medium tracking-[-0.01em] whitespace-pre-line md:text-5xl">
             {copy.title}
-          </h1>
+          </Title>
           <p data-hero="3" className="mt-5 max-w-[36rem] text-base leading-snug text-white/90 md:text-lg">
             {copy.subtitle}
           </p>

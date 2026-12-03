@@ -6,6 +6,10 @@ import type { MetadataRoute } from "next";
 // Signed-in, mid-flow and one-off pages. Prefixes: "/payments/" covers /payments/status.
 export const PRIVATE_ROUTES = ["/api/", "/account", "/sessions", "/onboarding", "/payments/", "/pay-return", "/reset-password", "/forgot-password", "/live", "/jobs/", "/orders"];
 
+// Public but thin pages (the auth modals over the homepage, the speaker request form): crawlable, noindex in their
+// metadata, and left out of the sitemap.
+export const NOINDEX_ROUTES = ["/login", "/signup", "/speaker-hub/request"];
+
 export const isPrivateRoute = (path: string) =>
   PRIVATE_ROUTES.some((route) => (route.endsWith("/") ? path.startsWith(route) || `${path}/` === route : path === route || path.startsWith(`${route}/`)));
 
@@ -26,9 +30,6 @@ export const ROUTE_RANK: Record<string, Rank> = {
   "/community": { priority: 0.7, changeFrequency: "monthly" },
   "/enterprise": { priority: 0.6, changeFrequency: "monthly" },
   "/speaker-hub": { priority: 0.6, changeFrequency: "monthly" },
-  "/speaker-hub/request": { priority: 0.4, changeFrequency: "yearly" },
-  "/signup": { priority: 0.4, changeFrequency: "yearly" },
-  "/login": { priority: 0.3, changeFrequency: "yearly" },
   "/privacy": { priority: 0.2, changeFrequency: "yearly" },
   "/terms": { priority: 0.2, changeFrequency: "yearly" },
   "/mentor-terms": { priority: 0.2, changeFrequency: "yearly" },

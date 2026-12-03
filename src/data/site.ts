@@ -89,6 +89,8 @@ export const company = {
   phone: "+91 9888409232",
   // Registered office (Contact page).
   address: "MOH. Sukhiabad, Near Baba Balak Nath Mandir, Hoshiarpur, Punjab – 146001, India",
+  // The same address in parts, for structured data (src/lib/seo/schema.ts).
+  postalAddress: { street: "MOH. Sukhiabad, Near Baba Balak Nath Mandir", city: "Hoshiarpur", region: "Punjab", postalCode: "146001", country: "IN" },
   grievance: {
     officer: "Rachit Jain",
     email: "support@mentorle.in",

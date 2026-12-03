@@ -6,7 +6,11 @@ export function SpeakerRoster() {
   const { requestLabel, customRequest } = speakerHubPage;
 
   return (
-    <section aria-label="Speakers" className="bg-dots py-16 md:py-24 lg:py-[8.125rem]">
+    <section aria-labelledby="speakers-title" className="bg-dots py-16 md:py-24 lg:py-[8.125rem]">
+      {/* For screen readers and search engines: keeps the heading outline h1 → h2 → card h3s (the design has no visible title here). */}
+      <h2 id="speakers-title" className="sr-only">
+        Speakers
+      </h2>
       <div className="container-page">
         <div data-animate="stagger" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {speakers.map((speaker) => (

@@ -48,6 +48,9 @@ export const bestMemberDiscount = (book: Book) => Math.max(0, ...book.formats.ma
 
 export const booksPage = {
   metaTitle: "Mentorle Books",
+  // A book page's description ends with its formats (src/app/books/[slug]/page.tsx).
+  metaFormats: (formats: BookFormat[]) =>
+    formats.length > 1 ? "Available as an e-book and paperback." : formats[0] === "paperback" ? "Available as a paperback." : "Available as an e-book.",
   metaDescription: "Books written by Mentorle mentors: practical guides to mobile development, system design and technical interviews.",
   hero: {
     eyebrow: "Mentorle Books",

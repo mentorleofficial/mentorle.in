@@ -10,6 +10,7 @@ import { authService } from "@/lib/auth/service";
 import { AuthError } from "@/lib/auth/types";
 import type { AuthUser } from "@/lib/auth/types";
 import { useZodForm } from "@/lib/forms/useZodForm";
+import { track } from "@/lib/analytics";
 
 const copy = authCopy.login;
 
@@ -39,6 +40,7 @@ export function LoginFlow() {
     setSubmitting(true);
     try {
       const session = await authService.signInWithPassword(values);
+      track({ name: "login", params: { method: "email" } });
       await done(session.user);
     } catch (caught) {
       setSubmitting(false);

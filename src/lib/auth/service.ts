@@ -1,6 +1,7 @@
 "use client";
 
 import { browserSupabase, recoverySupabase } from "@/lib/supabase/browser";
+import { track } from "@/lib/analytics";
 import { AuthError } from "@/lib/auth/types";
 import type { AppRole, AuthErrorCode, AuthUser, MenteeProfile, MenteeProfileUpdate, OtpType, Session, SignUpInput } from "@/lib/auth/types";
 
@@ -154,6 +155,7 @@ export const authService = {
         );
       // Not fatal: onboarding asks for these again.
       if (profileError) console.error("[auth] mentee_profiles upsert after signup failed", profileError);
+      track({ name: "sign_up", params: { method: "email" } });
     }
     notify();
     return { user: await loadUser(authUser.id, authUser.email ?? email) };

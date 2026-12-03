@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import { AccountBand } from "@/components/account/AccountBand";
 import { MyOrders } from "@/components/orders/MyOrders";
 import { ordersCopy } from "@/data/books";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/orders",
   title: ordersCopy.title,
-  robots: { index: false },
-};
+  noindex: true,
+});
 
 // The band is static; orders are read in the browser for the signed-in student.
 export default function OrdersPage() {

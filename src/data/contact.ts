@@ -35,7 +35,7 @@ const profile = (label: string) => socialLinks.find((link) => link.label === lab
 
 export const contactPage = {
   meta: {
-    title: "Contact Mentorle",
+    title: "Contact Us",
     description: "Questions, partnerships or collaborations: write to the Mentorle team. Students, mentors, universities and organisations are all welcome.",
   },
   hero: {

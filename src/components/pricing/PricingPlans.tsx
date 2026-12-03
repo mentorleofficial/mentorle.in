@@ -22,14 +22,19 @@ export async function PricingPlans({ header, className = "pt-16 pb-16 md:py-24 l
   return (
     <section
       id="plans"
-      {...(header ? { "aria-labelledby": "plans-title" } : { "aria-label": "Mentorle Plus plans" })}
+      aria-labelledby="plans-title"
       className={`${background === "surface" ? "bg-surface" : "bg-dots"} ${className}`}
     >
       <div className="container-page">
-        {header && (
+        {header ? (
           <div className="mb-12 md:mb-16">
             <SectionHeader id="plans-title" eyebrow={header.eyebrow} title={header.title} description={header.description} />
           </div>
+        ) : (
+          // The pricing page's hero is the visible heading; this keeps the outline (h1 → h2 → plan h3s).
+          <h2 id="plans-title" className="sr-only">
+            Mentorle Plus plans
+          </h2>
         )}
         {plans.length === 0 ? (
           <p className="text-center text-base text-ink-soft">{planCopy.empty}</p>

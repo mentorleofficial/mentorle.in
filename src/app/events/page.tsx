@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { OpportunityFeed } from "@/components/events/OpportunityFeed";
 import { ProPassPartner } from "@/components/events/ProPassPartner";
 import { GatheringsCarousel } from "@/components/home/GatheringsCarousel";
@@ -9,12 +8,17 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { eventsPage, opportunityCta, opportunityFilters } from "@/data/events";
 import { getGatherings } from "@/lib/events/queries";
 import { getOpportunities } from "@/lib/opportunities";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { pageSchemas } from "@/lib/seo/schema";
+import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
+const page = {
+  path: "/events",
   title: "Events & Summits",
   description:
     "Mentorle's own leadership dinners, campus summits and pitch circles, plus a curated feed of hackathons, meetups, jobs and freelance gigs.",
 };
+export const metadata = pageMetadata(page);
 
 // Hosted events come from the platform and jobs from Huptle (both cached, so still part of the prerendered page).
 export default async function EventsPage() {
@@ -23,6 +27,7 @@ export default async function EventsPage() {
 
   return (
     <>
+      <JsonLd data={pageSchemas("CollectionPage", page)} />
       <PageHero
         title={hero.title}
         subtitle={hero.subtitle}
