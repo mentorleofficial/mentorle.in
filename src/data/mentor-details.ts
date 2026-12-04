@@ -36,6 +36,7 @@ export type MentorProfile = {
   bio: string;
   expertise: string[];
   yearsExperience: number;
+  tierName: string | null; // set by admins on the platform; decides the price of paid sessions
   currentOrganization: string | null;
   currentRole: string | null;
   linkedinUrl: string | null;
@@ -73,6 +74,7 @@ export function mentorView(mentor: MentorProfile) {
 
 export const mentorDetailCopy = {
   yearsLabel: "Years of Experience",
+  tierLabel: (tierName: string) => `${tierName} mentor`,
   bookSession: "Book a Session",
   linkedin: "LinkedIn",
   portfolio: "Portfolio",

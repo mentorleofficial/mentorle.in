@@ -41,18 +41,23 @@ export const becomeAMentorPage = {
   tiers: {
     eyebrow: "Mentor Tiers",
     title: "Tiers are earned, not chosen",
-    description: "Your tier is set by review and track record. It sets your price ceiling and how prominently you appear in the directory.",
+    description:
+      "Your tier is set by our team after reviewing your experience and track record. Session prices are fixed for each tier and length, and you earn a set amount for every paid session.",
     cards: [
       { level: "Entry", badge: "Async 1:1", description: "Two-minute WhatsApp voice teardown plus a line-by-line ATS fix on the resume PDF. No call, 24-hour SLA.", price: "₹60", unit: "/ per teardown" },
-      { level: "Tier 1", badge: "Starter", description: "45-minute live call: foundational DSA and web, plus an ATS resume audit.", price: "₹250", unit: "/ 45 min" },
-      { level: "Tier 2", badge: "★ Verified", description: "45-minute live coding drill, project defense and STAR behavioural rubric scoring.", price: "₹400", unit: "/ 45 min" },
-      { level: "Tier 3", badge: "★★ Lead / FAANG", description: "45-minute senior system design and high-concurrency architecture drill.", price: "₹700", unit: "/ 45 min" },
+      // Tiers 1–4: `price` is the fallback; the page shows the live payout for `tierKey` and `minutes` from the
+      // platform's tier pricing grid (Admin → Settings → Payments → Session pricing).
+      { level: "Tier 1", badge: "Starter", tierKey: "starter", minutes: 45, description: "45-minute live call: foundational DSA and web, plus an ATS resume audit.", price: "₹375", unit: "/ 45 min" },
+      { level: "Tier 2", badge: "★ Verified", tierKey: "verified", minutes: 45, description: "45-minute live coding drill, project defense and STAR behavioural rubric scoring.", price: "₹600", unit: "/ 45 min" },
+      { level: "Tier 3", badge: "★★ Lead / FAANG", tierKey: "lead", minutes: 45, description: "45-minute senior system design and high-concurrency architecture drill.", price: "₹900", unit: "/ 45 min" },
       {
         level: "Tier 4",
         badge: "★★★ Elite Executive",
+        tierKey: "elite",
+        minutes: 60,
         description:
           "60-minute advisory sessions with industry-leading Principal, Staff, and VP-level Engineering experts, alongside strategic guidance from experienced founders to help you make high-impact decisions.",
-        price: "₹1,750–3,500",
+        price: "₹2,500",
         unit: "/ 60 min",
         featured: true,
       },
@@ -89,7 +94,7 @@ export const becomeAMentorPage = {
     description: "All important details are clearly stated upfront, not hidden in lengthy terms and conditions you only discover after signing up.",
     cards: [
       { icon: icon("every-tuesday", 62, 69), title: "One reschedule\nper 30 days", description: "With at least 12 hours notice. Under 12 hours deducts ₹150, credited to the mentee whose evening you moved." },
-      { icon: icon("tier-price", 41, 69), title: "Tier price\nfloors", description: "You cannot undercut the tier below you. A 45-minute slot has a floor; price under it and the session is reshaped into a shorter drill." },
+      { icon: icon("tier-price", 41, 69), title: "Fixed\nsession prices", description: "Mentorle sets the price of paid sessions for each tier and length, so mentees see fair, consistent prices and you never have to negotiate." },
       { icon: icon("500-minimum", 69, 62), title: "24-hour\nasync SLA", description: "Every ₹99 teardown runs a countdown. Unanswered reviews reassign automatically and cost you listing priority." },
       { icon: icon("six-month", 76, 65), title: "Six-month non-circumvention", description: "Mentees introduced through Mentorle stay on Mentorle for six months. It protects the escrow, the dispute cover and tier standing." },
     ] satisfies IconCardContent[],
@@ -101,7 +106,7 @@ export const becomeAMentorPage = {
     description: "Most requests are handled within just a few days, so you can get the answers and support you need without waiting weeks.",
     cards: [
       { icon: icon("we-review", 55, 69), title: "We review", description: "A human reads your application and checks your track record against the tier you are applying for." },
-      { icon: icon("you-set-up", 69, 69), title: "You set up", description: "Name your hourly take-home, pick the formats you want to offer, mark the hours you are free." },
+      { icon: icon("you-set-up", 69, 69), title: "You set up", description: "Pick the formats and session lengths you want to offer and mark the hours you are free. Prices are set for your tier." },
       { icon: icon("you-go-live", 69, 69), title: "You go live", description: "Your profile enters the directory and bookings start arriving. Until approval it stays hidden." },
     ] satisfies IconCardContent[],
   },
@@ -124,7 +129,11 @@ export const becomeAMentorPage = {
     items: [
       { question: "Do I need to be a full-time mentor?", answer: "No. You can mentor alongside your work, based on the availability you share during onboarding." },
       { question: "Can I choose my topics?", answer: "Yes. You pick the areas and formats you want to offer when you set up your profile, and you can change them any time." },
-      { question: "Can I set my own session prices?", answer: "Yes. You name your hourly take-home within your tier’s price range, and that amount is what you receive." },
+      {
+        question: "Can I set my own session prices?",
+        answer:
+          "Paid 1:1 session prices are fixed by your tier and the session length, and you earn a set amount for each session. You can also offer free sessions, and you set the price of group events you host.",
+      },
       { question: "When will I know my tier and payouts?", answer: "We confirm your tier after reviewing your application, usually within a few days. Earnings are paid out every Tuesday once a session clears." },
     ],
   },

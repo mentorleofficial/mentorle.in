@@ -107,6 +107,7 @@ export function MentorHero({ mentor }: { mentor: MentorProfile }) {
                 <span className="text-[0.9375rem] whitespace-nowrap text-muted md:max-lg:text-[0.8125rem]">{copy.yearsLabel}</span>
               </p>
               {mentor.currentOrganization && <p className="mt-4 text-[0.8125rem] tracking-[0.06em] text-muted uppercase">{mentor.currentOrganization}</p>}
+              {mentor.tierName && <p className="mt-4 text-[0.8125rem] font-medium tracking-[0.06em] text-ink uppercase">{copy.tierLabel(mentor.tierName)}</p>}
             </div>
           </aside>
         </div>
