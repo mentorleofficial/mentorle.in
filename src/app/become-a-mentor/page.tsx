@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { MentorFaq } from "@/components/become-a-mentor/MentorFaq";
 import { TierGrid } from "@/components/become-a-mentor/TierGrid";
 import { WaysToMentor } from "@/components/become-a-mentor/WaysToMentor";
@@ -7,18 +6,24 @@ import { MentorBanner } from "@/components/home/MentorBanner";
 import { IconCardSection } from "@/components/ui/IconCardSection";
 import { PageHero } from "@/components/ui/PageHero";
 import { becomeAMentorPage } from "@/data/become-a-mentor";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { faqSchema, pageSchemas } from "@/lib/seo/schema";
+import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
+const page = {
+  path: "/become-a-mentor",
   title: "Become a Mentor",
   description:
     "Share what you know and help someone move forward. Mentor on your terms with voice-note reviews, short calls or deep dives, and see how mentor tiers work.",
 };
+export const metadata = pageMetadata(page);
 
 export default function BecomeAMentorPage() {
   const { hero, why, recognition, expectations, application, banner } = becomeAMentorPage;
 
   return (
     <>
+      <JsonLd data={[...pageSchemas("WebPage", page), faqSchema(becomeAMentorPage.faq.items)]} />
       <PageHero
         title={hero.title}
         subtitle={hero.subtitle}

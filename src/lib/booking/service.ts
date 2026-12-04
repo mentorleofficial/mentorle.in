@@ -1,9 +1,11 @@
 "use client";
 
 import { browserSupabase } from "@/lib/supabase/browser";
+import { track } from "@/lib/analytics";
 
 /*
  * Booking on the platform's database, through the functions it shares with the platform's own booking dialog:
+ *   offering    → mentorship_offerings        the offering as it is now (price, length…), read when the dialog opens
  *   openSlots   → rpc("mentor_open_slots")   open start times for an offering (public: no sign-in needed)
  *   book        → rpc("book_session")        validates everything on the server and creates the session
  *   sendEmails  → functions "send-booking-email" (confirmation to mentee and mentor, once per session)
@@ -15,7 +17,30 @@ const db = () => browserSupabase();
 
 export class SlotTakenError extends Error {}
 
+export type LiveOffering = { title: string; description: string; durationMinutes: number; price: number; plusEligible: boolean };
+
 export const bookingService = {
+  // The offering straight from the database (public read of active offerings). The mentor page is cached for a
+  // little while, so the price it shows may be a few minutes old; checkout always charges this one. null: no longer
+  // offered (paused or deleted).
+  async offering(offeringId: string): Promise<LiveOffering | null> {
+    const { data, error } = await db()
+      .from("mentorship_offerings")
+      .select("id, title, description, duration_minutes, price, plus_eligible")
+      .eq("id", offeringId)
+      .eq("status", "active")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    return {
+      title: data.title as string,
+      description: (data.description as string | null)?.trim() ?? "",
+      durationMinutes: Number(data.duration_minutes),
+      price: Number(data.price) || 0,
+      plusEligible: Boolean(data.plus_eligible),
+    };
+  },
+
   async openSlots(offeringId: string): Promise<string[]> {
     const { data, error } = await db().rpc("mentor_open_slots", { _offering_id: offeringId, _days: 90 });
     if (error) throw error;
@@ -30,6 +55,7 @@ export const bookingService = {
     }
     const row = (data as { session_id: string; meeting_url: string }[] | null)?.[0];
     if (!row) throw new Error("Booking failed");
+    track({ name: "book_session", params: { price: 0 } });
     return { sessionId: row.session_id, meetingUrl: row.meeting_url };
   },
 
@@ -42,6 +68,7 @@ export const bookingService = {
     }
     const row = (data as { session_id: string; meeting_url: string }[] | null)?.[0];
     if (!row) throw new Error("Booking failed");
+    track({ name: "book_session", params: { price: 0, with_plan: true } });
     return { sessionId: row.session_id, meetingUrl: row.meeting_url };
   },
 

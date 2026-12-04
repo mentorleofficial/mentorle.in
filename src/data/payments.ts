@@ -1,6 +1,15 @@
 // After Cashfree checkout (/payments/status): confirming the payment and what it bought. No Figma: the account
 // pages' dark band and bordered notice (logged in SPEC-VS-DESIGN, PY rows).
 
+// The line under every checkout button (and the pricing terms line): payment gateways expect the refund policy to be
+// visible where people pay.
+export const policyNoteCopy = {
+  before: "By paying, you agree to our",
+  terms: { label: "Terms & Conditions", href: "/terms" },
+  and: "and",
+  refund: { label: "Cancellation and Refund Policy", href: "/cancellation-and-refund-policy" },
+};
+
 export const paymentCopy = {
   eyebrow: "Payment",
   title: "Your payment",

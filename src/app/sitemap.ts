@@ -4,16 +4,16 @@ import { getBookSlugs } from "@/lib/books/queries";
 import { getEventSitemapEntries } from "@/lib/events/queries";
 import { getMentorSlugs } from "@/lib/mentors/queries";
 import { APP_ROUTES } from "@/lib/seo/app-routes.generated";
-import { BOOK_RANK, DEFAULT_RANK, EVENT_RANK, MENTOR_RANK, ROUTE_RANK, isPrivateRoute } from "@/lib/seo/routes";
+import { BOOK_RANK, DEFAULT_RANK, EVENT_RANK, MENTOR_RANK, NOINDEX_ROUTES, ROUTE_RANK, isPrivateRoute } from "@/lib/seo/routes";
 
 // Generated, nothing to keep up to date by hand:
 // - pages: every static page in src/app (scripts/generate-routes.mjs lists them before each dev/build), minus the
-//   private ones in src/lib/seo/routes.ts;
+//   private and noindex ones in src/lib/seo/routes.ts;
 // - mentors, events and books: live from the platform's database, cached for minutes like the pages, so a new mentor or
 //   event appears here within minutes without a deploy.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [mentors, events, books] = await Promise.all([getMentorSlugs().catch(() => []), getEventSitemapEntries().catch(() => []), getBookSlugs().catch(() => [])]);
-  const pages = APP_ROUTES.filter((path) => !isPrivateRoute(path)).map((path) => ({
+  const pages = APP_ROUTES.filter((path) => !isPrivateRoute(path) && !NOINDEX_ROUTES.includes(path)).map((path) => ({
     url: `${SITE_URL}${path === "/" ? "" : path}`,
     ...(ROUTE_RANK[path] ?? DEFAULT_RANK),
   }));

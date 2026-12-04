@@ -47,11 +47,10 @@ export const pricingPage = {
     primaryCta: { label: "Find a Mentor", href: "/mentors" },
     secondaryCta: { label: "Explore Mentorle Plus", href: "#plans" },
   },
-  // Placeholder (P7): the refund terms stand in for the Cancellation & Refund Policy page (content pending).
+  // Was a 7-day refund placeholder (P7); now points at the Cancellation and Refund Policy (2026-12-01).
   terms: {
     lead: "Passes last 12 months from the day you buy them.",
-    emphasis: "Refunds within 7 days of purchase",
-    tail: ", provided no member benefit has been used.",
+    agree: "By buying a pass, you agree to our",
   },
   benefits: {
     eyebrow: "Benefits",

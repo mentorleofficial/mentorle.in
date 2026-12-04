@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import { AccountBand } from "@/components/account/AccountBand";
 import { MySessions } from "@/components/sessions/MySessions";
 import { sessionsCopy } from "@/data/sessions";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/sessions",
   title: sessionsCopy.title,
-  robots: { index: false },
-};
+  noindex: true,
+});
 
 // The band is static; the list is read in the browser for the signed-in mentee.
 export default function SessionsPage() {

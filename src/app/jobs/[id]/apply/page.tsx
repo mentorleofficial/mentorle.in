@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountBand } from "@/components/account/AccountBand";
 import { AccountLoading } from "@/components/account/AccountGate";
 import { JobApply } from "@/components/jobs/JobApply";
 import { jobApplyCopy } from "@/data/jobs";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: jobApplyCopy.metaTitle,
-  robots: { index: false },
-};
+  noindex: true,
+});
 
 // The band is static; the apply step runs in the browser for the signed-in mentee (useParams is URL data, hence
 // Suspense). The privacy note is shown on the job card and here.

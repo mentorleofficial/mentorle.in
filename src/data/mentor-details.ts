@@ -77,6 +77,9 @@ export const mentorDetailCopy = {
   linkedin: "LinkedIn",
   portfolio: "Portfolio",
   photoAlt: (name: string) => `${name}, mentor on Mentorle`,
+  // Search result description lead and breadcrumb trail (src/app/mentors/[slug]/page.tsx).
+  metaLead: (name: string) => `Book a 1:1 session with ${name} on Mentorle.`,
+  breadcrumbParent: "Find a Mentor",
   aboutEyebrow: "About the mentor",
   aboutTitle: (firstName: string) => `About ${firstName}`,
   sessionsEyebrow: "Sessions",

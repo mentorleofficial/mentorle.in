@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CookiePreferencesItem } from "@/components/consent/CookieConsent";
 import { prefetchFor } from "@/lib/routes";
 import type { NavLink } from "@/data/site";
 import { company, footerColumns, legalLinks, socialLinks } from "@/data/site";
@@ -90,6 +91,7 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <CookiePreferencesItem />
           </ul>
         </div>
       </div>

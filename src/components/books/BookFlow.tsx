@@ -19,6 +19,7 @@ import { AuthError } from "@/lib/auth/types";
 import { fetchMyPrice, type MyPrice } from "@/lib/books/service";
 import { useZodForm } from "@/lib/forms/useZodForm";
 import { CheckoutError, startCheckout } from "@/lib/payments/checkout";
+import { PolicyNote } from "@/components/payments/PolicyNote";
 
 type Step = "details" | "account" | "login" | "verify" | "checkout";
 
@@ -476,7 +477,9 @@ function CheckoutStep({ book, option, onBack }: { book: Book; option: BookFormat
               <SubmitButton loading={paying} loadingLabel={c.paying} disabled={!price} className="h-12 sm:min-w-[14rem]">
                 {price ? c.pay(formatRupees(price.total)) : c.pay("…")}
               </SubmitButton>
-              <p className="text-xs text-ink-soft sm:ml-2">{c.note}</p>
+              <p className="text-xs leading-snug text-ink-soft sm:ml-2">
+                {c.note} <PolicyNote />
+              </p>
             </div>
           </div>
         </form>

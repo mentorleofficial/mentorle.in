@@ -216,6 +216,8 @@ Form state uses `useZodForm` (`src/lib/forms/`). Errors show after blur or submi
 - **Summary box:** `bg-surface` + `border-line`, 14px `ink-soft` labels over 16px values (as on the legal pages). Rules as the event pages' square-bullet list at 14px `ink-soft`.
 - Primary actions are the auth `SubmitButton` (brand, full width of the 330px column). Session cards that can't be booked show a muted bordered note instead of the brand button.
 
+**Live offering check** (booking dialog): on opening, the dialog re-reads the offering from the database together with the open times (the profile behind may be cached). A changed price shows a `bg-[#fff0ea]` `brand-dark` 14px note with a `line` border above the calendar and the summary ("The price of this session has changed. It's now ₹X.") and the dialog uses the new price; an offering that was paused or deleted shows "Session not available" with a brand "Back to the profile" button.
+
 **Paid booking** (booking dialog confirm step): the summary box gains a hairline-separated price block, Price (struck through when discounted), "<Plan> price (n% off)" with the saving, and a 16px medium "You pay" total. When a free session is available, a "How would you like to book?" pair of 37px choice buttons (`border-[#dadada]`, selected `bg-ink text-white`) sits above the note field. The button reads "Pay ₹X & book" with a 12px `ink-soft` Cashfree note under it.
 
 **Payment status** (`/payments/status`): the account pages' band, then an `AccountNotice` per outcome (booked, registered, welcome to the plan, failed, refund due) with brand + outline actions; while confirming, the spinner line, then a 14px note if it takes over 20s.
@@ -227,13 +229,17 @@ Form state uses `useZodForm` (`src/lib/forms/`). Errors show after blur or submi
 - **`StickyActions`** (`components/ui/StickyActions.tsx`) wraps a step's action row. When a step is still taller than the screen (phones, the onboarding review), the row stays pinned to the bottom of the scrolling overlay on white, with a hairline above that shows only while it's pinned.
 - The onboarding review lists short answers two per row from `sm` and long ones (bio, goals) at full width after them, clamped to 3 lines. Step 5 puts GitHub and Portfolio side by side under a full-width LinkedIn.
 
-`/privacy`, `/terms`, `components/legal/LegalPage.tsx`, text in `src/data/legal.ts`; no Figma):
+`/privacy`, `/terms`, `/mentor-terms`, `/cancellation-and-refund-policy`, `/community-guidelines`; `components/legal/LegalPage.tsx`, one file per document in `src/data/legal/`; no Figma):
 - **Header:** a `bg-ink` band (the event hero without a photo): 14px uppercase "LEGAL" at `white/75`, the hero headline scale (34 → 48px), an 16/18px subtitle at `white/90`, and "Effective <date>" at 14px. Same top padding as the event hero so it clears the header.
 - **Body:** `bg-white`, `container-page`. From `lg` a 15rem sticky "On this page" list (left hairline, links turn their left border `brand` on hover) beside a `max-w-[48rem]` text column; below `lg` one column, no list.
 - **Facts box:** `bg-surface` + `border-line`, 2 columns from `sm` (long values span both): 14px `ink-soft` label over a 16px `ink` value.
 - **Sections:** separated by a top hairline (`border-line`, 36–40px above the heading). Heading at the card-title scale (20 → 24px, 500). Body 16px, line height 1.8125, `text-ink/85`. A short "Label:" at the start of a paragraph or list item is set `font-medium text-ink`. Lists use the event pages' 4px square `ink-soft` bullets.
 - **Tables:** from `md` a bordered table (`border-line`, `bg-surface` header, 15px text, first column medium); on phones each row is a bordered card with the column names as 14px labels.
-- Ends with the copyright line (14px `ink-soft`).
+- **Blocks:** a section's content is an ordered list of blocks: paragraphs, square-bullet lists, numbered lists (medium `ink` numbers, right-aligned in a 20px column), 18px medium sub-headings ("A. Personal and Account Information") and tables. Subtitle, dates, facts box and closing are optional; "Last updated" shows only when it differs from "Effective".
+- **Cross-links:** mentions of another policy ("Privacy Policy", "Community Guidelines", "Cancellation and Refund Policy"…, `LEGAL_PAGES` in `src/data/legal/shared.ts`), support@ addresses and https://mentorle.in become medium underlined links; a document's mentions of itself stay plain.
+- Ends with bold closing lines ("Mentorle – Right Connections. Real Opportunities.") and the copyright line (14px `ink-soft`).
+
+**Policy note at checkout** (`components/payments/PolicyNote.tsx`, copy `policyNoteCopy` in `src/data/payments.ts`): "By paying, you agree to our Terms & Conditions and Cancellation and Refund Policy." in the checkout's 12px `ink-soft` note line (book checkout, paid session, paid event) and the pricing terms line ("By buying a pass, …"), links underlined and opening in a new tab.
 
 **Event detail** (`/events/<slug>`, `components/event-detail/`, types and copy in `src/data/event-details.ts`, rows from `events_programs` via `src/lib/events/queries.ts`):
 - **Hero (`EventHero`):** left-aligned, 520px tall on desktop, no overlay (the exported background is already blurred and dark). It holds a 15px breadcrumb with a back arrow, then a 36px status chip (`bg-[#fff0ea]`, brand text, check icon when completed) with the event kind beside it. Below those come the 48px title, a 20px subtitle and a 16px "Hosted by" line at `white/85`.
@@ -280,11 +286,24 @@ Form state uses `useZodForm` (`src/lib/forms/`). Errors show after blur or submi
 - **My orders (`/orders`, `components/orders/MyOrders.tsx`):** `AccountBand` hero, then one white card per order on `bg-surface`: header row (number · date, status chip), items with a 72px cover and the action (brand "Download e-book" or outlined "Track parcel"), the delivery address, and on the right (below on phones) the total and an "Order updates" timeline with brand square markers.
 - **Elsewhere:** the homepage's "Books from our mentors" (three featured cards after Mentor Community; a fourth shows only on the 2-column tablet grid so both rows are full; "View all books") and "Books by <first name>" on mentor profiles (after Sessions, only when the mentor has books) reuse `BookCard`.
 
+**About and Contact** (`/about`, `/contact`, `components/about/`, `components/contact/`, copy in `src/data/about.ts` and `src/data/contact.ts`; no Figma, from wireframes):
+- **`SplitRow`** (`components/ui/SplitRow.tsx`): a section title (26 → 32px) on the left and its content on the right, stacked below lg; `stickyTitle` keeps the title in place from lg (`top-32`, clear of the fixed header) while a `data-animate="steps"` list beside it scrolls; from xl the content column starts at x=800 (the Enterprise offer list's split). `Paragraphs` renders its body: 16px relaxed `ink/85`, with an optional 18px `ink` lead. Two rows in one section are separated by a hairline (`border-t border-line`, 64/96px above and below). Lists inside use hairline dividers (`divide-line`, `#cbcbcb` on grey) with an 18/20px medium title and a 16px description.
+- **Heroes:** the account/legal dark band (14px uppercase eyebrow, 34 → 48px title). About puts the photo under the title at the container width with a small "→" link below it; Contact splits copy (with underlined email and phone links) and photo into two columns from lg.
+- **Team cards:** white, `border-[#cbcbcb]` on grey, photo at the mentor-card ratio (433/377) on top, then 20/24px name, 14/16px `ink-soft` role and a 16px bio. Three across from lg; on tablets one per row with a 15rem photo beside the text.
+- **Contact form:** the form primitives with visible labels, two per row from sm (subject and message full width), a `brand` submit button (spinner while sending) with a 14px `ink-soft` note beside it. Sent, the form is replaced by a white `border-line` panel (a 32px `#fff0ea` square with a brand check, 20/24px "Message sent", the reply address, an outline "Send another message"). Errors use the error `FormAlert`. The details column sits beside it from lg behind a `border-line` hairline: 14px medium labels over 16px values, then "Stay Connected" links in `brand-dark` with an arrow that nudges right on hover.
+- **Not prefetched:** links to /about and /contact skip prefetch (`NO_PREFETCH` in `src/lib/routes.ts`) so their eager hero photos (each page's LCP) aren't preloaded on every page through the footer.
+
+**`ButtonLink` `outline` variant:** white with an ink border, ink fill on hover. The forms' `outlineButtonClasses` look, for server components (that module is client-only).
+
 **Select field** (`SelectField` in `components/forms/fields.tsx`): a native `<select>` with `inputClasses` (same 48px height, border and focus ring as `TextField`), a 16px chevron on the right and an optional disabled placeholder option ("Choose one") shown in `muted`. Native, so phones get the system picker.
 
 **Pages** follow `hero → content section(s) on bg-surface/bg-dots → footer`. Speaker Hub is `PageHero` + one `bg-dots` section (2 speaker cards + request tile) + footer. Find a Mentor is `PageHero` + one `bg-surface` section + footer. Mentorle Plus is `PageHero` + `PricingPlans` (`bg-dots`) + `PlusBenefits` (`bg-surface`) + footer.
 
 Content lives in typed data files: `src/data/site.ts` (nav, footer, company/legal info, external URLs), `src/data/mentors.ts` (the `Mentor` model, shaped like the future API record, plus domain filters; the homepage's featured mentors come from here too) and `src/data/<page>.ts` (page copy, image paths and sizes). Components never hard-code copy. Placeholder copy gets a one-line comment in the data file and an entry in `docs/SPEC-VS-DESIGN.md`.
+
+**Cookie consent bar** (`components/consent/CookieConsent.tsx`, copy in `src/data/consent.ts`; no Figma): the save-bar look, pinned to the bottom (`z-[90]`: over the header, under dialogs): `bg-surface`, `#cbcbcb` top hairline, 14px body with an underlined Privacy Policy link on the left, outline "No thanks" + brand "Allow analytics" on the right (side by side, each half width, under the text on phones). Fades in with `auth-step-in` after hydration, so returning visitors never see it flash. Only rendered when Google Analytics is configured. The footer's legal row gets a "Cookie preferences" button that reopens it.
+
+**Page metadata and structured data (every new page):** export `metadata = pageMetadata({ title, description, path })` (`src/lib/seo/metadata.ts`), or return `pageMetadata(...)` from `generateMetadata`, never a bare `Metadata` object, so the canonical URL and social preview can't be forgotten. Keep the object in a `page` constant and render `<JsonLd data={pageSchemas("WebPage", page)} />` first in the page (use AboutPage / ContactPage / CollectionPage where they fit, and add the specific schema from `src/lib/seo/schema.ts`). Signed-in and mid-flow pages pass `noindex: true` and go in `PRIVATE_ROUTES` or `NOINDEX_ROUTES` (`src/lib/seo/routes.ts`). One `<h1>` per page; if the design jumps from the hero to card titles, add a `sr-only` h2 for the section.
 
 ## 6. Motion system (GSAP + Lenis)
 
@@ -308,6 +327,8 @@ Other motion rules:
 - Durations: entrances 1–1.2s `power3.out`; carousel moves 0.9s `power3.inOut`; hovers 300–700ms.
 - **Dialog steps** (auth, onboarding, booking): each step slides in over 380ms (`cubic-bezier(0.22,1,0.36,1)`), from 1.5rem right when moving forward and from the left when going back (keyframes `modal-step-forward` / `modal-step-back`, via `stepEnterClass` in `AuthStep.tsx`; flows call `stepBack()` from the auth dialog context before returning to an earlier step). The card's height glides to the new step with `AnimatedHeight` (`components/ui/AnimatedHeight.tsx`, a CSS height transition driven by a ResizeObserver; changes under 40px, like an error line or a resized textarea, apply instantly). The booking card's width change between steps glides too.
 - **Reduced motion** is respected everywhere: GSAP work sits inside `gsap.matchMedia("(prefers-reduced-motion: no-preference)")`, Lenis disables itself, and CSS fallbacks (`motion-reduce:`) show final states.
+
+- **`data-animate="steps"`** (a list beside a sticky title, About → What We Do): from lg each child waits at 20% opacity and comes into full focus, rising 24px, as its top scrolls from 80% to 50% of the viewport (scrubbed, so scrolling back reverses it). Below lg each child fades up once as it arrives. No motion for reduced motion.
 
 ## 7. Responsive rules
 

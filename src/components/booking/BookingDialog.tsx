@@ -15,6 +15,7 @@ import { SlotTakenError, bookingService } from "@/lib/booking/service";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { formatClock, formatEventDay, istDayKey } from "@/lib/dates";
 import { CheckoutError, startCheckout } from "@/lib/payments/checkout";
+import { PolicyNote } from "@/components/payments/PolicyNote";
 import { discounted, useMyPlan } from "@/lib/payments/membership";
 import { prefetchFor } from "@/lib/routes";
 
@@ -55,7 +56,7 @@ const addMonths = (month: string, n: number) => {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 };
 
-export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: BookingDialogProps) {
+export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt, onClose }: BookingDialogProps) {
   const titleId = useId();
   const router = useRouter();
   const { status, user, onboarded } = useAuth();
@@ -77,6 +78,13 @@ export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: Bo
   const [booked, setBooked] = useState<{ meetingUrl: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const resumed = useRef(false);
+  // The offering as it is now. The profile behind is cached for a few minutes, so its price can be out of date;
+  // checkout charges the database's price, and this keeps what the dialog shows (and the free / paid route it takes)
+  // the same. Read together with the open times, so nothing can be booked before it's known.
+  const [live, setLive] = useState<MentorOffering | null>(null);
+  const [gone, setGone] = useState(false);
+  const offering = live ?? shownOffering;
+  const priceChanged = !!live && live.price !== shownOffering.price;
 
   const load = useCallback(async () => {
     setLoadError(false);
@@ -90,9 +98,19 @@ export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: Bo
 
   useEffect(() => {
     let current = true;
-    bookingService
-      .openSlots(offering.id)
-      .then((list) => current && setSlots(list))
+    // A failed read keeps the profile's copy (checkout still charges the real price).
+    const fresh = bookingService.offering(shownOffering.id).catch(() => undefined);
+    Promise.all([fresh, bookingService.openSlots(shownOffering.id)])
+      .then(([latest, list]) => {
+        if (!current) return;
+        if (latest === null) setGone(true);
+        else if (latest) {
+          setLive({ ...shownOffering, ...latest });
+          // Out of date: refresh the profile behind the dialog too.
+          if (latest.price !== shownOffering.price || latest.durationMinutes !== shownOffering.durationMinutes) router.refresh();
+        }
+        setSlots(list);
+      })
       .catch(() => {
         if (!current) return;
         setLoadError(true);
@@ -101,7 +119,9 @@ export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: Bo
     return () => {
       current = false;
     };
-  }, [offering.id]);
+    // Once per opening: `shownOffering` is the profile's copy at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownOffering.id]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, string[]>();
@@ -237,7 +257,37 @@ export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: Bo
     </dl>
   );
 
+  const priceNote = priceChanged && step !== "done" && (
+    <p role="status" className="border border-line bg-[#fff0ea] px-4 py-3 text-left text-sm text-brand-dark">
+      {copy.live.priceChanged(formatPrice(offering.price))}
+    </p>
+  );
+
   const content = (() => {
+    if (gone) {
+      return (
+        <div className="text-center">
+          <h2 id={titleId} className="text-[1.75rem] leading-tight font-medium text-ink md:text-[2rem]">
+            {copy.live.gone.title}
+          </h2>
+          <p className="mx-auto mt-3 max-w-[26rem] text-base leading-snug text-ink">{copy.live.gone.body}</p>
+          <div className="mx-auto mt-8 max-w-[20.625rem]">
+            <SubmitButton
+              type="button"
+              loading={false}
+              loadingLabel=""
+              onClick={() => {
+                onClose();
+                router.refresh();
+              }}
+            >
+              {copy.live.gone.close}
+            </SubmitButton>
+          </div>
+        </div>
+      );
+    }
+
     if (step === "done" && startsAt && booked) {
       return (
         <div className="text-center">
@@ -302,6 +352,7 @@ export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: Bo
             {copy.confirm.title}
           </h2>
           <div className="mt-8 space-y-4 text-left">
+            {priceNote}
             {summary}
             <ul className="space-y-1.5 text-sm text-ink-soft">
               {copy.rules.map((line) => (
@@ -377,7 +428,11 @@ export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: Bo
                 >
                   {!paid ? copy.confirm.submit : useFree ? copy.confirm.bookFree : copy.confirm.pay(formatPrice(payable))}
                 </SubmitButton>
-                {paid && !useFree && <p className="text-xs leading-snug text-ink-soft">{copy.confirm.payNote}</p>}
+                {paid && !useFree && (
+                  <p className="text-xs leading-snug text-ink-soft">
+                    {copy.confirm.payNote} <PolicyNote />
+                  </p>
+                )}
               </>
             )}
             <button
@@ -409,7 +464,8 @@ export function BookingDialog({ mentor, offering, initialStartsAt, onClose }: Bo
             </span>
           </p>
         </div>
-        <div className="mt-6">
+        <div className="mt-6 space-y-3">
+          {priceNote}
           <FormAlert>{error}</FormAlert>
         </div>
 

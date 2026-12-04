@@ -35,5 +35,5 @@ export const enterprisePage = {
     },
   ] satisfies EnterpriseAudience[],
   // No contact page or sales inbox exists yet; this points at the planned route (logged in SPEC-VS-DESIGN).
-  contactCta: { label: "Contact Sales", href: "/contact" },
+  contactCta: { label: "Contact Sales", href: "/contact?enquiry=partnerships" },
 };

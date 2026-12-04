@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { becomeAMentorPage } from "@/data/become-a-mentor";
 
@@ -13,7 +14,17 @@ export function MentorFaq() {
   return (
     <section aria-labelledby="faq-title" className="bg-surface py-16 md:py-24 lg:py-[8.125rem]">
       <div className="container-page">
-        <SectionHeader id="faq-title" eyebrow={faq.eyebrow} title={faq.title} description={faq.description} />
+        <SectionHeader
+          id="faq-title"
+          eyebrow={faq.eyebrow}
+          title={faq.title}
+          description={faq.description}
+          action={
+            <ButtonLink href={faq.terms.href} variant="outline">
+              {faq.terms.label}
+            </ButtonLink>
+          }
+        />
         <ul data-animate="stagger" className="mt-10 flex flex-col gap-4 md:mt-12">
           {faq.items.map((item, index) => {
             const isOpen = open === index;

@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountBand } from "@/components/account/AccountBand";
 import { AccountLoading } from "@/components/account/AccountGate";
 import { PaymentStatus } from "@/components/payments/PaymentStatus";
 import { paymentCopy } from "@/data/payments";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/payments/status",
   title: paymentCopy.title,
-  robots: { index: false },
-};
+  noindex: true,
+});
 
 // Where Cashfree checkout ends up (through /pay-return). The order id is read in the browser.
 export default function PaymentStatusPage() {

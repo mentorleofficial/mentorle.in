@@ -13,9 +13,15 @@ import { PartnerStrip } from "@/components/home/PartnerStrip";
 import { StudentOffers } from "@/components/home/StudentOffers";
 import { PlansFallback } from "@/components/pricing/PlansFallback";
 import { PricingPlans } from "@/components/pricing/PricingPlans";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { IconCardSection } from "@/components/ui/IconCardSection";
-import { helpWith, homePlans } from "@/data/home";
+import { helpWith, homeFaq, homePlans } from "@/data/home";
+import { seo } from "@/data/seo";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { faqSchema } from "@/lib/seo/schema";
+
+export const metadata = pageMetadata({ title: seo.defaultTitle, description: seo.description, path: "/", absoluteTitle: true });
 
 const homePlansPadding = "pt-[3.6rem] pb-[3.6rem] md:py-[5.4rem] lg:pt-[7.65rem] lg:pb-[7.3125rem]";
 
@@ -56,6 +62,7 @@ export default function HomePage() {
       <StudentOffers />
       <LifeAtMentorle />
       <HomeFaq />
+      <JsonLd data={faqSchema(homeFaq.items)} />
     </>
   );
 }

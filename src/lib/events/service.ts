@@ -1,6 +1,7 @@
 "use client";
 
 import { browserSupabase } from "@/lib/supabase/browser";
+import { track } from "@/lib/analytics";
 
 /*
  * Event registration on the platform's tables, the same calls as its mentee events page
@@ -31,6 +32,7 @@ export const eventsService = {
     const { error } = await db().from("event_participants").insert({ event_id: eventId, user_id: userId, registered_at: new Date().toISOString() });
     // 23505: already registered (e.g. in another tab), which is the outcome the user wanted.
     if (error && error.code !== "23505") throw error;
+    if (!error) track({ name: "event_register", params: { event: eventId } });
   },
 
   async unregisterFromEvent(eventId: string, userId: string) {

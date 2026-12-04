@@ -413,3 +413,59 @@ No Figma. Brief: the user's message plus the wireframe `mentorle-context/Mentorl
 | BO11 | Catalogue search and pages | User: a search field with the categories; pagination at 15 a page, filling the row. | Search by title, author, blurb or category. About 15 a page, rounded to whole rows (15 or 16 by column count); page numbers when there's more than one page. | Built |
 | BO12 | Categories | User: admin creates categories and assigns them from the books list. | Admin → Books: a Category dropdown on each row, and a Categories card to add, rename (the URL part stays), reorder and delete (books are left without one). Tabs show only categories with a published book. | Built |
 | BO13 | Homepage books | User: no half-empty row on tablets; "View all books". | 3 featured books; a 4th only on the 2-column tablet grid. Button "View all books". | Built |
+
+## 22. About (`/about`) — built 2026-12-01
+
+No Figma. Copy and rough layout from the wireframe `mentorle-context/about (1).html`, built in the site's patterns (dark band hero, title-left/text-right rows, alternating dots and grey sections, square cards).
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| AB1 | Hero | Wireframe: sentence-case "About Mentorle", large photo, "Mentorle on YouTube" link (its script could embed a video by id; none was given). | The account/legal dark band (14px uppercase eyebrow, 48px title), the photo at the container width, and the YouTube link (channel) under it. No embedded video. | Check with senior |
+| AB2 | Photos | Wireframe images (660px hero, 400px and 250px portraits). | Used as supplied (`public/about/`). They look soft at desktop size; higher-resolution versions (hero ≥ 2000px wide, portraits ≥ 900px) can replace them at the same paths. | Need assets |
+| AB3 | Leadership | Three people in a row. | Three white cards on grey (mentor-card photo ratio); on tablets one card per row with the photo beside the text, so there's no half-empty row. | Built |
+| AB4 | Call to action | "Contact Mentorle" + "Explore mentorship". | Brand button to /contact and an outline button (new `ButtonLink` `outline` variant) to /mentors. | Built |
+| AB5 | What We Do | User (2026-12-01): heading still while the points scroll one by one, when side by side. | From lg the title is sticky (8rem from the top) and each point comes into focus as it reaches the reading area (`data-animate="steps"`); stacked, points fade up one at a time. | Built |
+
+## 23. Contact (`/contact`) — built 2026-12-01
+
+No Figma. Copy and rough layout from the wireframe `mentorle-context/contact (1).html`.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| CO1 | Form | Wireframe: "Open email draft" (opens the visitor's email app). Then the user (2026-12-01): do what's best for where the data goes. | Messages are saved on the platform (`submit_contact_message`, platform migration `20261201120000_contact_messages`): admins get a bell notification and work through them on Admin → Messages (new → replied → closed, internal note, "Reply by email"). A copy goes to support@mentorle.in with Reply-To set to the sender (`send-contact-email`, once per message). 3 messages an hour per address, 30 overall. The visitor sees "Message sent" on the page; no automatic acknowledgement email (it would let anyone send mail to any address). | Built |
+| CO2 | Enquiry types | Five types; "How Can We Help?" rows link to the form. | Each row selects its type in the form and scrolls up to it. `/contact?enquiry=students|mentors|universities|partnerships|general` preselects too; Enterprise's "Contact Sales" uses `partnerships`. | Built |
+| CO3 | Company name | Wireframe: "Altiora Edtech Learning (OPC) Private Limited". | Uses the site's single legal name (`company.legalName`: "AltioraEdtech Learning (OPC) Pvt. Ltd.", as in the footer and legal pages). Change it in `site.ts` if the wireframe spelling is the registered one. | Check with senior |
+| CO4 | Social links | LinkedIn, Instagram, YouTube. | As in the wireframe (X, which is in the footer, isn't listed here). | Check with senior |
+| CO5 | Footer | Wireframe footer has Contact and "Cancellation and Refund Policy". | Added "Contact" to the footer's Company column. No refund policy page exists yet, so it isn't linked. | Open |
+
+## 24. Legal and policy pages — updated 2026-12-01
+
+No Figma. Text from the client's PDF ("Mentorle _ The builder network & career launchpad…", all effective 26 November 2026), word for word, in the existing legal page template. Plan: `local-docs/legal-pages-plan.md`.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| LG1 | Privacy Policy, Terms | New versions replace the September 2026 DPDP notice and Terms of Service. | `/privacy` (13 sections) and `/terms` (21 sections, now titled "Terms & Conditions"; footer and signup labels updated). | Built |
+| LG2 | New pages | Mentor Terms, Cancellation and Refund Policy, Community Guidelines. | `/mentor-terms`, `/cancellation-and-refund-policy` (`/refund-policy` and `/cancellation-policy` redirect), `/community-guidelines`; all in the footer's Company column. | Built |
+| LG3 | Company name | User: change it only in these documents. | The documents keep their spelling ("Altiora Edtech Learning (OPC) Private Limited"); the rest of the site keeps "AltioraEdtech Learning (OPC) Pvt. Ltd." (`company.legalName`). Worth aligning once the registered spelling is confirmed. | Check with senior |
+| LG4 | Pricing refund line | The pricing page promised "Refunds within 7 days of purchase, provided no member benefit has been used" (placeholder P7), which the new policy doesn't contain. | Replaced with "By buying a pass, you agree to our Terms & Conditions and Cancellation and Refund Policy." | Check with senior |
+| LG5 | Checkout notes | Payment gateways expect the refund policy where people pay. | "By paying, you agree to our Terms & Conditions and Cancellation and Refund Policy." under the book, paid session and paid event checkouts. | Built |
+| LG6 | Mentor Terms acceptance | User: compulsory when applying. | Platform application form: required checkbox (Mentor Terms & Conditions, Terms & Conditions, Privacy Policy, linked to mentorle.in); acceptance time and version stored on the application and shown in Admin → Applications; the database refuses a submission or resubmission without it (platform migration `20261201130000_mentor_terms_acceptance`). "Read the Mentor Terms" button on Become a Mentor's FAQ. | Built |
+| LG7 | Platform privacy policy | User: update it. | v2.0 with the full new text and a link to mentorle.in/privacy, ready as `local-docs/platform-privacy-policy-v2.sql` (or paste `platform-privacy-policy-v2.md` in Admin → Settings). Not applied to production yet. | Open |
+
+
+## 25. Technical SEO, AEO, analytics and cookie consent — built 2026-12-02
+
+No Figma (only the consent bar is visible). Developer-level setup from the SEO/AEO checklist; plan in `local-docs/seo-aeo-plan.md`. Check it any time with `npm run seo:check` against a running production build.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| SE1 | Titles, descriptions, canonicals, social previews | Checklist. | Every page uses `pageMetadata()` (`src/lib/seo/metadata.ts`): title, description, canonical (clean URL, no query string), Open Graph and Twitter/X tags with the page's own image or the shared preview. Mentor, event and book pages build theirs from the database (photo / banner / cover as the preview; titles shortened to fit). The pricing description no longer names plan prices (they're admin-managed). "About Mentorle" → "About Us" and "Contact Mentorle" → "Contact Us" as page titles (no "… Mentorle \| Mentorle"). `<html lang="en-IN">`. | Built |
+| SE2 | Indexing | Checklist. | `/login`, `/signup` and `/speaker-hub/request` are now noindex and out of the sitemap (SY3 had them in). Unknown mentor / event / book links answer with a real 404 status (`src/proxy.ts`), not a 200 "not found". Metadata on mentor / event / book pages streams (Next default): Googlebot and social-preview bots get it in `<head>`; a custom `htmlLimitedBots` was tried and removed because in Next 16.4 it made every visitor get blocking metadata (no fast static shell, dev console warnings). | Built |
+| SE3 | Structured data | Checklist. | JSON-LD (`<JsonLd>`, builders in `src/lib/seo/schema.ts`): Organization + WebSite on every page (new square logo `public/brand/logo-512.webp`: the white mark on ink, since the site logos are white), breadcrumbs on inner pages, ProfilePage/Person (mentors), Event, Book + Product with prices before GST (books), Product per plan (pricing), FAQPage (home, Become a Mentor), AboutPage, ContactPage, CollectionPage + ItemList (mentors, books). | Built |
+| SE4 | AEO | Checklist. | `/llms.txt`: what Mentorle is, key pages, live mentors, events and books, the home FAQ, contact. Become a Mentor's FAQ is left out of it while its answers are placeholders (P-items above). robots.txt names answer-engine and AI-training crawlers and allows both. | Built |
+| SE5 | AI training crawlers | Decision: allow (more visibility in AI answers). | GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, meta-externalagent allowed; to opt out, set that group in `src/app/robots.ts` to `disallow: "/"`. | Decide with senior |
+| SE6 | Google Analytics 4 | Checklist; consent bar approved by the user. | Loads only in production with `NEXT_PUBLIC_GA_ID` set, and only after the visitor clicks "Allow analytics" (ads features off). Key events: sign_up, login, book_session, event_register, purchase, generate_lead (contact form, speaker request); outbound clicks (mentor apply) and page views are GA's enhanced measurement. | Needs GA ID |
+| SE7 | Cookie consent bar | No design; DPDP. | Bottom bar in the account save-bar style (surface, hairline, outline "No thanks" + brand "Allow analytics", link to Privacy Policy § 8). Shown only when GA is set up. Footer legal row gets "Cookie preferences" to change or withdraw (withdrawing deletes the GA cookies). | Needs design review |
+| SE8 | Search Console | Checklist. | Verify the domain property with a DNS TXT record (preferred), or set `NEXT_PUBLIC_GSC_VERIFICATION` for the meta tag; then submit `https://mentorle.in/sitemap.xml`. | Needs owner |
+| SE9 | Headings and alt text | Checklist. | One h1 per page (book pages: the book, with the catalogue band's title as h2 behind it); screen-reader-only h2s where the design goes from the hero to card titles (mentor directory, books, offers, plans, speakers). All images have alt text (decorative ones empty). | Built |
+| SE10 | Speed | Checklist. | Lighthouse mobile (production build, local): SEO 100 (92 on mentor/book pages, where Lighthouse misses the streamed description; Googlebot reads it), Best Practices 100, Accessibility 96–100, Performance 81–86, CLS 0 (book covers now reserve their space). LCP 3.6–4.8 s on throttled mobile is mostly the hero intro animation (text revealed by GSAP); kept as designed. Accessibility 96: small `muted` (#808080) and `brand` (#E8501B) text on white is below 4.5:1 contrast. | Decide with senior |

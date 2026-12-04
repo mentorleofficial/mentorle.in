@@ -1,6 +1,7 @@
 "use client";
 
 import { browserSupabase } from "@/lib/supabase/browser";
+import { track } from "@/lib/analytics";
 
 // Event mode, set up by admins on the platform (Admin → Event mode):
 //   status        rpc("event_mode_status")       is quick signup on right now (public)
@@ -56,7 +57,10 @@ export const eventService = {
     } catch {
       throw new QuickSignupError("unknown");
     }
-    if (response.ok) return;
+    if (response.ok) {
+      track({ name: "sign_up", params: { method: "event" } });
+      return;
+    }
     const body = (await response.json().catch(() => ({}))) as { code?: QuickSignupCode };
     throw new QuickSignupError(body.code ?? "unknown");
   },

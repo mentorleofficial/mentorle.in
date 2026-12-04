@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PolicyNote } from "@/components/payments/PolicyNote";
 import { useEffect, useState } from "react";
 import { Spinner } from "@/components/forms/fields";
 import { eventDetailCopy } from "@/data/event-details";
@@ -196,6 +197,12 @@ export function RegisterAction({
           <p className={noteClasses}>
             {memberPercent > 0 && `${copy.memberPrice(plan!.planName, memberPercent)} `}
             {deadlineNote}
+            {price > 0 && (
+              <>
+                {" "}
+                <PolicyNote />
+              </>
+            )}
           </p>
         )}
       </>

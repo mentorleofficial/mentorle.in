@@ -4,6 +4,7 @@ import { z } from "zod";
 import { speakerRequestCopy as copy } from "@/data/speakers";
 import { EMAIL_PATTERN, validPhone } from "@/lib/auth/schema";
 import { browserSupabase } from "@/lib/supabase/browser";
+import { track } from "@/lib/analytics";
 
 // Speaker requests (/speaker-hub/request) → the platform's submit_speaker_request() (public; it checks the fields
 // again, limits repeat requests and notifies admins, who handle them on Admin → Speaker requests).
@@ -52,7 +53,10 @@ export async function submitSpeakerRequest(values: SpeakerRequest, speakerName: 
     _speaker_slug: values.speaker || null,
     _speaker_name: speakerName,
   });
-  if (!error) return;
+  if (!error) {
+    track({ name: "generate_lead", params: { lead_source: "speaker_request" } });
+    return;
+  }
   if (error.hint === "rate_limited") throw new SpeakerRequestError("rate_limited");
   if (/email/i.test(error.message)) throw new SpeakerRequestError("invalid_email");
   if (/past/i.test(error.message)) throw new SpeakerRequestError("past_date");
