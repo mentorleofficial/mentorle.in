@@ -39,6 +39,10 @@ const TARGETS: Record<string, Target> = {
   },
   resource_categories: { tags: ["books"], pages: async () => ["/books"] },
   subscription_plans: { tags: ["plans"], pages: async () => ["/pricing", "/"] },
+  // Tier pricing (platform migration 20261204120000): a grid save also reprices offerings (sent as
+  // mentorship_offerings); the payouts show on Become a Mentor, tier names on mentor cards and profiles.
+  tier_session_prices: { tags: ["tier-pricing"], pages: async () => ["/become-a-mentor"] },
+  mentor_tiers: { tags: ["tier-pricing", "mentors"], pages: async () => ["/become-a-mentor", "/mentors", "/"] },
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

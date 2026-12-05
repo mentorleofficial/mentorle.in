@@ -46,7 +46,8 @@ export const opportunitySources = {
   mentorle: { source: "Mentorle", poster: "Mentorle", free: "Free" },
   huptle: {
     source: "Huptle",
-    poster: "Huptle",
+    // The image on every Huptle job card (the Huptle logo).
+    image: { src: "/events-and-summits/huptle.webp", width: 1448, height: 1086, alt: "Huptle" },
     job: "Job",
     screening: (minutes: number) => `${minutes}-min AI screening`,
     cta: "Apply on Huptle",

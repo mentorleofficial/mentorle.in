@@ -9,6 +9,8 @@ import { publicSupabase } from "@/lib/supabase/public";
 //   list_featured_mentors()          → the homepage's mentors, picked by an admin (Admin → Settings → Homepage)
 //   get_public_mentor(_slug_or_id)   → one profile (anonymous callers only ever get active mentors)
 //   list_public_offerings()          → every active offering; grouped or filtered by mentor here
+// Paid offering prices are fixed by the mentor's tier and the length (the platform's tier pricing grid); mentors
+// don't set them. The tier name shows on cards and profiles.
 // Results are cached for everyone ("minutes": a change on the platform shows within about a minute) and
 // tagged "mentors" so a future platform webhook can refresh them on demand.
 
@@ -23,6 +25,7 @@ type MentorRow = {
   years_experience: number | null;
   current_role: string | null;
   current_organization: string | null;
+  tier_name?: string | null; // the tier pricing migration (20261204120000) adds it
 };
 
 type ProfileRow = MentorRow & {
@@ -70,6 +73,7 @@ function toCard(row: MentorRow & { slug: string }, offerings: OfferingRow[]): Me
     expertise,
     sessionTypes: SESSION_TYPES.filter((type): type is SessionType => types.has(type)),
     photo: clean(row.avatar_url),
+    tierName: clean(row.tier_name),
   };
 }
 
@@ -162,6 +166,7 @@ export async function getMentorProfile(slug: string): Promise<MentorProfile | nu
     bio: row.bio ?? "",
     expertise: (row.expertise ?? []).map((tag) => tag.trim()).filter(Boolean),
     yearsExperience: row.years_experience ?? 0,
+    tierName: clean(row.tier_name),
     currentOrganization: clean(row.current_organization),
     currentRole: clean(row.current_role),
     linkedinUrl: clean(row.linkedin_url),

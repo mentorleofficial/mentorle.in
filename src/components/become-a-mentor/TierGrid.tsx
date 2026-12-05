@@ -1,8 +1,17 @@
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { becomeAMentorPage } from "@/data/become-a-mentor";
+import { formatPayout, getTierPayouts } from "@/lib/mentors/tiers";
 
-export function TierGrid() {
+// The tier cards. Tiers 1–4 show the live payout for their length from the platform's tier pricing grid, so the
+// page always matches what mentors are paid; the copy's own amount is the fallback.
+export async function TierGrid() {
   const { tiers } = becomeAMentorPage;
+  const payouts = await getTierPayouts();
+  const priceOf = (tier: (typeof tiers.cards)[number]) => {
+    if (!("tierKey" in tier)) return tier.price;
+    const live = payouts.find((row) => row.tier === tier.tierKey && row.minutes === tier.minutes);
+    return live ? formatPayout(live.payout) : tier.price;
+  };
 
   return (
     <section id="tiers" aria-labelledby="tiers-title" className="scroll-mt-4 bg-dots py-16 md:py-24 lg:py-[8.125rem]">
@@ -28,7 +37,7 @@ export function TierGrid() {
                 </p>
                 <p className={`mt-5 max-w-[54rem] text-base leading-snug ${featured ? "text-white/90" : ""}`}>{tier.description}</p>
                 <p className="mt-auto flex items-baseline gap-1 pt-6">
-                  <span className="text-2xl font-semibold">{tier.price}</span>
+                  <span className="text-2xl font-semibold">{priceOf(tier)}</span>
                   <span className="text-base">{tier.unit}</span>
                 </p>
               </article>

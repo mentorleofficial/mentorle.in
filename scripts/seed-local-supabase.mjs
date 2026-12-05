@@ -118,20 +118,20 @@ const mentors = [
         description:
           "Get personalized guidance on business strategy, brand positioning, marketing challenges, and growth opportunities. Discuss your goals, explore practical solutions, and leave with clear next steps.",
         duration_minutes: 45,
-        price: 0,
+        is_free: true,
         category: "General Mentorship",
       },
       {
         title: "Personal Branding Audit",
         description: "A focused review of your LinkedIn, portfolio and positioning, with a prioritised list of fixes.",
         duration_minutes: 30,
-        price: 599,
         category: "Career Guidance",
       },
     ],
   },
   {
     slug: "arjun-malhotra",
+    tier: "lead",
     fullName: "Arjun Malhotra",
     avatarUrl: "/homepage/community/arjun-malhotra.webp",
     domain: "it-software",
@@ -144,11 +144,12 @@ const mentors = [
       current_role: "Head of Product",
     },
     offerings: [
-      { title: "PM Interview Mock", description: "A full product-sense mock interview with written feedback.", duration_minutes: 60, price: 1499, category: "Mock Interview" },
+      { title: "PM Interview Mock", description: "A full product-sense mock interview with written feedback.", duration_minutes: 60, category: "Mock Interview" },
     ],
   },
   {
     slug: "meera-kapoor",
+    tier: "elite",
     fullName: "Meera Kapoor",
     avatarUrl: "/homepage/community/meera-kapoor.webp",
     domain: "startups",
@@ -164,6 +165,7 @@ const mentors = [
   },
   {
     slug: "rohan-mehta",
+    tier: "verified",
     fullName: "Rohan Mehta",
     avatarUrl: null, // exercises the initials fallback
     domain: "academics",
@@ -176,7 +178,7 @@ const mentors = [
       current_role: "Design Director",
     },
     offerings: [
-      { title: "Portfolio Review", description: "Walk me through two case studies; leave with concrete edits.", duration_minutes: 45, price: 999, category: "Portfolio Review" },
+      { title: "Portfolio Review", description: "Walk me through two case studies; leave with concrete edits.", duration_minutes: 45, category: "Portfolio Review" },
     ],
   },
 ];
@@ -187,14 +189,15 @@ for (const [i, mentor] of mentors.entries()) {
   const userId = await ensureUser({ email, fullName: mentor.fullName, role: "mentor", avatarUrl: mentor.avatarUrl });
   await upsert(
     "mentor_profiles",
-    [{ user_id: userId, slug: mentor.slug, domain: mentor.domain, is_active: true, experiences: [], ...mentor.profile }],
+    [{ user_id: userId, slug: mentor.slug, domain: mentor.domain, tier: mentor.tier ?? "starter", is_active: true, experiences: [], ...mentor.profile }],
     "user_id",
   );
+  // Prices come from the tier pricing grid (the database fills them in); offerings only say whether they're free.
   await api(`/rest/v1/mentorship_offerings?mentor_id=eq.${userId}`, { method: "DELETE" });
   if (mentor.offerings.length) {
     await api("/rest/v1/mentorship_offerings", {
       method: "POST",
-      body: mentor.offerings.map((offering) => ({ ...offering, mentor_id: userId, currency: "INR", status: "active" })),
+      body: mentor.offerings.map((offering) => ({ is_free: false, ...offering, mentor_id: userId, status: "active" })),
     });
   }
   mentorIds[mentor.slug] = userId;
