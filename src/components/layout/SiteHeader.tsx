@@ -54,7 +54,7 @@ export function SiteHeader() {
         {/* Animate the bar itself: fading an ancestor would disable its backdrop blur until the fade completes. */}
         <div data-hero="0" className="relative flex h-16 items-center justify-between border border-white/5 bg-black/20 px-4 backdrop-blur-[6px] md:h-[5.4375rem] md:px-[1.875rem]">
           {/* Hidden until the session is read, so signed-in users don't see Login flash before their avatar. */}
-          <div className={`hidden items-center gap-[0.625rem] transition-opacity duration-300 xl:flex ${status === "loading" ? "opacity-0" : ""}`}>
+          <div className={`hidden items-center gap-[0.625rem] transition-opacity duration-300 nav:flex ${status === "loading" ? "opacity-0" : ""}`}>
             {signedIn ? (
               <>
                 <AccountMenu />
@@ -87,14 +87,14 @@ export function SiteHeader() {
           <Link
             href="/"
             aria-label="Mentorle home"
-            className="xl:absolute xl:left-1/2 xl:-translate-x-1/2"
+            className="nav:absolute nav:left-1/2 nav:-translate-x-1/2"
             onClick={close}
           >
             <Image src="/homepage/logo.svg" alt="Mentorle" width={187} height={48} loading="eager" className="h-9 w-auto md:h-12" style={{ width: "auto" }} />
           </Link>
 
-          <nav aria-label="Primary" className="hidden xl:block">
-            <ul className="flex items-center gap-6">
+          <nav aria-label="Primary" className="hidden nav:block">
+            <ul className="flex items-center gap-4">
               {primaryNav.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -109,7 +109,7 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-1 xl:hidden">
+          <div className="flex items-center gap-1 nav:hidden">
           {signedIn && <NotificationBell fullWidth />}
           <button
             type="button"
@@ -128,7 +128,7 @@ export function SiteHeader() {
 
         <div
           id="mobile-menu"
-          className={`grid border-white/5 bg-black/80 backdrop-blur-md transition-[grid-template-rows,opacity] duration-300 ease-out xl:hidden ${
+          className={`grid border-white/5 bg-black/80 backdrop-blur-md transition-[grid-template-rows,opacity] duration-300 ease-out nav:hidden ${
             open ? "grid-rows-[1fr] border border-t-0 opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"
           }`}
           inert={!open}

@@ -132,8 +132,8 @@ async function hasOpenTimes(offeringId: string) {
   return (data ?? []).length > 0;
 }
 
-async function getMentorOfferings(mentorId: string): Promise<MentorOffering[]> {
-  const rows = (await listOfferings()).filter((row) => row.mentor_id === mentorId);
+async function getMentorOfferings(mentorId: string, all: OfferingRow[]): Promise<MentorOffering[]> {
+  const rows = all.filter((row) => row.mentor_id === mentorId);
   return Promise.all(
     rows.map(async (row) => ({
       id: row.id,
@@ -151,12 +151,13 @@ export async function getMentorProfile(slug: string): Promise<MentorProfile | nu
   "use cache";
   cacheLife("minutes");
   cacheTag("mentors", `mentor:${slug}`);
-  const { data, error } = await publicSupabase().rpc("get_public_mentor", { _slug_or_id: slug });
+  // The mentor and the offerings list in parallel (one round trip fewer on a cache miss), then the open-times checks.
+  const [{ data, error }, allOfferings] = await Promise.all([publicSupabase().rpc("get_public_mentor", { _slug_or_id: slug }), listOfferings()]);
   if (error) throw new Error(`get_public_mentor failed: ${error.message}`);
   const row = (data as ProfileRow[])[0];
   // Only the canonical slug is a public URL (the RPC also accepts a user id).
   if (!row || !row.is_active || row.slug !== slug) return null;
-  const offerings = await getMentorOfferings(row.user_id);
+  const offerings = await getMentorOfferings(row.user_id, allOfferings);
   return {
     userId: row.user_id,
     slug,

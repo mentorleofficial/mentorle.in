@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { useEffect } from "react";
+import { steadyClicks } from "@/components/motion/steadyClicks";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,8 +32,10 @@ export function SmoothScroll() {
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    const stopSteadyClicks = steadyClicks(lenis);
 
     return () => {
+      stopSteadyClicks();
       gsap.ticker.remove(tick);
       lenis.destroy();
       instance = null;

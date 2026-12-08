@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AuthLink, safeRedirect, useAuthModal, withRedirect } from "@/components/auth/AuthModalContext";
-import { AuthFooter, AuthHeading, AuthStep, VerifyEmailStep, formColumn } from "@/components/auth/AuthStep";
+import { AuthFooter, AuthHeading, AuthStep, MentorLoginLink, VerifyEmailStep, formColumn } from "@/components/auth/AuthStep";
 import { markProfilePrompt } from "@/components/event/ProfilePrompt";
 import { DateField } from "@/components/forms/DateField";
 import { PhoneField } from "@/components/forms/PhoneField";
@@ -165,6 +165,7 @@ function NormalSignupFlow() {
       <AuthFooter>
         {copy.switchPrompt} <AuthLink href={copy.switchHref}>{copy.switchLabel}</AuthLink>
       </AuthFooter>
+      <MentorLoginLink />
     </AuthStep>
   );
 }
@@ -275,6 +276,7 @@ function QuickSignupForm({ onEventOver }: { onEventOver: () => void }) {
       <AuthFooter>
         {copy.switchPrompt} <AuthLink href={copy.switchHref}>{copy.switchLabel}</AuthLink>
       </AuthFooter>
+      <MentorLoginLink />
     </AuthStep>
   );
 }

@@ -9,6 +9,7 @@ import { useCarouselLoop } from "@/components/home/useCarouselLoop";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { MaskIcon } from "@/components/ui/MaskIcon";
 import { ProgressiveBlur } from "@/components/ui/ProgressiveBlur";
+import { canOptimizeImage } from "@/lib/images";
 
 const GAP_REM = 2.5;
 const MIN_SLIDES = 5;
@@ -125,8 +126,8 @@ export function GatheringsCarousel({ events }: { events: GatheringEvent[] }) {
                 src={event.src}
                 alt={event.alt}
                 fill
-                // Event banners come from many hosts (platform storage, stock sites); only local photos are optimized.
-                unoptimized={event.src.startsWith("http")}
+                // Banners on the platform's storage are resized; links to other hosts load as they are.
+                unoptimized={!canOptimizeImage(event.src)}
                 sizes="(min-width: 1024px) 57rem, 82vw"
                 className={`object-cover transition-transform duration-[1200ms] ease-out ${isActive ? "scale-100" : "scale-110"}`}
               />

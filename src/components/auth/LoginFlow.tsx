@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AuthLink, useAuthModal } from "@/components/auth/AuthModalContext";
-import { AuthFooter, AuthHeading, AuthStep, PlatformAccountStep, VerifyEmailStep, formColumn } from "@/components/auth/AuthStep";
+import { AuthFooter, AuthHeading, AuthStep, MentorLoginLink, PlatformAccountStep, VerifyEmailStep, formColumn } from "@/components/auth/AuthStep";
 import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/forms/fields";
 import { authCopy, authErrors } from "@/data/auth";
 import { loginSchema } from "@/lib/auth/schema";
@@ -95,6 +95,7 @@ export function LoginFlow() {
       <AuthFooter>
         {copy.switchPrompt} <AuthLink href={copy.switchHref}>{copy.switchLabel}</AuthLink>
       </AuthFooter>
+      <MentorLoginLink />
     </AuthStep>
   );
 }

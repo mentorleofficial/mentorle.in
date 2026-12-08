@@ -486,3 +486,13 @@ From BP §1, §2A and §4 and the user's decisions (no Figma for the admin or me
 | TP8 | Become a Mentor copy | Spec: mentors name their take-home within a tier range; tier price floors. | Tier intro, "You set up", the FAQ "Can I set my own session prices?" answer and the "Tier price floors" card ("Fixed session prices") now describe fixed prices per tier and length. | Needs sign-off |
 | TP9 | Ranking by fair price, price floors | BP §2B (Fair_Price_Index) and BP §9 Fix 7. | Not built: with fixed prices there's nothing to rank or floor. | Resolved |
 | HU10 | Huptle job card image | User: use the supplied Huptle image. | Every Huptle job card shows `public/events-and-summits/huptle.webp` (the Huptle logo, converted from JPEG, 33 KB → 8 KB) instead of the dark poster; the work mode still shows in the location line when there's no location. | Built |
+
+## 27. Client feedback: navigation, mentor login, role lock — 2026-12-08
+
+From the client's feedback list (no Figma for these changes).
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| FB1 | Header nav | Figma header: Mentors, Events, Community, Pricing (Offers and Books added later). Client: drop Community, add Become a Mentor, rename Offers to Student Offers. | Header: Mentors, Events, Student Offers, Books, Become a Mentor, Pricing. Community stays in the footer's Platform column. With the longer labels the full nav needs 1400px beside the centred logo, so the menu button now shows below 1400px (was 1280px). | Built |
+| FB2 | Login as Mentor | Client: a mentor login option on the login and sign-up pages, going to platform.mentorle.in. | Under the login and sign-up forms (and the event quick signup): an "Are you a mentor?" divider and an outlined full-width "Login as Mentor" button to the platform's login. | Needs design review |
+| FB3 | Role lock | Client: mentors can't log in on mentorle.in and mentees can't log in on the platform. | mentorle.in already signs mentor and admin accounts out and points them to the platform. The platform now does the same for mentees, pointing them to mentorle.in. | Built |

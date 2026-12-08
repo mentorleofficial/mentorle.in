@@ -89,7 +89,8 @@ function DetailsStep({ book, option, onFormat, onBuy }: { book: Book; option: Bo
     <AuthStep>
       <div className="grid gap-8 text-left sm:grid-cols-[11rem_minmax(0,1fr)] md:grid-cols-[13.5rem_minmax(0,1fr)] md:gap-10">
         <div className="mx-auto w-[10rem] sm:mx-0 sm:w-full">
-          <BookCover url={book.coverUrl} title={book.title} sizes="14rem" />
+          {/* The page's largest image (LCP): load it straight away. */}
+          <BookCover url={book.coverUrl} title={book.title} sizes="14rem" priority />
         </div>
         <div className="min-w-0">
           {book.category && <Eyebrow>{book.category.label}</Eyebrow>}

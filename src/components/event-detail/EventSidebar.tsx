@@ -4,6 +4,7 @@ import { eventDetailCopy } from "@/data/event-details";
 import type { EventDetail, EventSpeaker } from "@/data/event-details";
 import { initialsOf } from "@/lib/initials";
 import { formatEventDateTime } from "@/lib/dates";
+import { canOptimizeImage } from "@/lib/images";
 
 const { details, registration, sections } = eventDetailCopy;
 
@@ -71,14 +72,14 @@ export function EventDetailsCard({ event }: { event: EventDetail }) {
 
 function SpeakerAvatar({ speaker }: { speaker: EventSpeaker }) {
   if (speaker.photo) {
-    // Speaker photos are links from the event form (any host), so they skip the image optimizer.
+    // Speaker photos are links from the event form (any host): ones on the platform's storage are resized.
     return (
       <Image
         src={speaker.photo.src}
         alt=""
         width={speaker.photo.width}
         height={speaker.photo.height}
-        unoptimized={speaker.photo.src.startsWith("http")}
+        unoptimized={!canOptimizeImage(speaker.photo.src)}
         className="size-[4.5rem] shrink-0 object-cover"
       />
     );

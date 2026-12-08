@@ -18,6 +18,8 @@ Operator: AltioraEdtech Learning (OPC) Pvt. Ltd. (legal details live in `src/dat
 - Tailwind CSS v4 — CSS-first config in `src/app/globals.css` (`@theme`), no `tailwind.config.js`
 - GSAP 3 + `@gsap/react` (animations, ScrollTrigger), Lenis (smooth scroll)
 - Font: **Manrope only**, via `next/font/google` in `src/app/layout.tsx`
+- Hosted on Vercel. Server code runs in **Mumbai (`bom1`, `vercel.json`)**, next to the Supabase project (ap-south-1): every page build makes several database calls, and from the default US region each cost ~200ms (mentor profiles took 4–5s on a cache miss). Move both together or neither.
+- Images: `next/image` (or `getImageProps`) for local files and the Supabase project's public storage (`canOptimizeImage` in `src/lib/images.ts`); links to other hosts load `unoptimized`.
 
 ## Commands
 

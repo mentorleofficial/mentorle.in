@@ -108,6 +108,12 @@ export const authCopy = {
   },
   close: "Close",
   // Mentor and admin accounts log in on the platform (accounts aren't shared between the two sites' sessions).
+  // Under the login and signup forms (client feedback, 2026-12-08; not in the Figma, logged in SPEC-VS-DESIGN).
+  // Mentors can't log in here: the button goes to the platform's login.
+  mentorLogin: {
+    divider: "Are you a mentor?",
+    cta: "Login as Mentor",
+  },
   platformAccount: {
     title: "Use the Mentorle platform",
     body: (role: "mentor" | "admin") =>

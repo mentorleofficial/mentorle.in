@@ -16,10 +16,10 @@ export const BECOME_A_MENTOR_PATH = "/become-a-mentor";
 
 export const primaryNav: NavLink[] = [
   { label: "Mentors", href: "/mentors" },
-  { label: "Community", href: "/community" },
   { label: "Events", href: "/events" },
-  { label: "Offers", href: "/offers" },
+  { label: "Student Offers", href: "/offers" },
   { label: "Books", href: "/books" },
+  { label: "Become a Mentor", href: BECOME_A_MENTOR_PATH },
   { label: "Pricing", href: "/pricing" },
 ];
 
@@ -35,6 +35,8 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: "Find a Mentor", href: "/mentors" },
       { label: "Mentorle Plus", href: "/pricing" },
       { label: "Events & Summits", href: "/events" },
+      // Not in the header any more (2026-12-08); reachable from here.
+      { label: "Community", href: "/community" },
       { label: "Student Offers", href: "/offers" },
       { label: "Mentorle Books", href: "/books" },
       { label: "Become a Mentor", href: BECOME_A_MENTOR_PATH },
