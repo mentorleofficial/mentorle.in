@@ -11,9 +11,13 @@ export type Mentor = {
   expertise: string[];
   sessionTypes: SessionType[]; // categories of the mentor's published offerings
   photo: string | null; // no photo → initials
+  tierName?: string | null; // the mentor's tier (Starter, Verified, Lead, Elite; set by admins, names editable)
 };
 
 // "08+ yrs", as the design writes it.
+// Tier label on a card's photo ("Lead mentor").
+export const tierBadge = (tierName: string) => `${tierName} mentor`;
+
 export const formatYears = (years: number) => `${String(years).padStart(2, "0")}+ yrs`;
 
 // Experience filter, the same ranges as the platform's Find Mentors page.

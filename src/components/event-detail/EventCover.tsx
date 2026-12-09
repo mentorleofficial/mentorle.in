@@ -2,6 +2,7 @@ import Image from "next/image";
 import { eventDetailCopy } from "@/data/event-details";
 import type { CoverIcon, EventDetail } from "@/data/event-details";
 import { formatEventDate, formatEventTime } from "@/lib/dates";
+import { canOptimizeImage } from "@/lib/images";
 
 const coverIcons: Record<CoverIcon, { src: string; width: number; height: number }> = {
   graduation: { src: "/event-detail/vector-1.svg", width: 32, height: 23 },
@@ -46,11 +47,11 @@ export function EventCover({ event }: { event: EventDetail }) {
 
 // The event's own banner in the cover slot. Banners are often posters with text, so they keep their shape
 // (no cropping), capped in height so a portrait poster doesn't take over the page. They come from many hosts
-// (platform storage, stock sites), so they skip the image optimizer.
+// (platform storage, stock sites): ones on the platform's storage are resized, others load as they are.
 export function EventBanner({ banner }: { banner: NonNullable<EventDetail["banner"]> }) {
   return (
     <div className="flex justify-center bg-ink">
-      <Image src={banner.src} alt={banner.alt} width={1600} height={900} unoptimized className="h-auto max-h-[40rem] w-full object-contain" />
+      <Image src={banner.src} alt={banner.alt} width={1600} height={900} sizes="100vw" unoptimized={!canOptimizeImage(banner.src)} className="h-auto max-h-[40rem] w-full object-contain" />
     </div>
   );
 }

@@ -59,6 +59,21 @@ export function AuthFooter({ children }: { children: ReactNode }) {
   return <p className="mt-6 text-sm text-ink">{children}</p>;
 }
 
+// "Login as Mentor" under the login and signup forms: mentors use the platform, not this site.
+export function MentorLoginLink() {
+  const copy = authCopy.mentorLogin;
+  return (
+    <div className="mx-auto mt-6 w-full max-w-[20.625rem]">
+      <p className="flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+        {copy.divider}
+      </p>
+      <a href={PLATFORM_LOGIN_URL} className={buttonClasses("outline", "mt-4 h-12 w-full")}>
+        {copy.cta}
+      </a>
+    </div>
+  );
+}
+
 export function useResendTimer(initial = RESEND_SECONDS) {
   const [seconds, setSeconds] = useState(initial);
   useEffect(() => {

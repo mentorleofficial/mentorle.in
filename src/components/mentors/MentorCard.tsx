@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { initialsOf } from "@/lib/initials";
 import { prefetchFor } from "@/lib/routes";
+import { tierBadge } from "@/data/mentors";
 import type { Mentor } from "@/data/mentors";
 
 type MentorCardProps = {
@@ -28,6 +29,11 @@ export function MentorCard({ mentor, href = "/mentors", action, bordered = false
           // No photo: initials on the dark panel, as on the mentor profile.
           <span className="absolute inset-0 flex items-center justify-center pb-8 text-[4.5rem] font-medium tracking-[-0.03em] text-white lg:text-[6rem]" aria-hidden>
             {initialsOf(mentor.name)}
+          </span>
+        )}
+        {mentor.tierName && (
+          <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-[0.4rem] bg-black/45 px-2.5 py-1.5 text-sm font-medium text-white backdrop-blur-md md:text-xs lg:top-4 lg:left-4 lg:px-3 lg:text-sm">
+            {tierBadge(mentor.tierName)}
           </span>
         )}
         <span className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-[0.4rem] bg-black/45 px-2.5 py-1.5 text-sm text-white backdrop-blur-md md:text-xs lg:bottom-4 lg:left-4 lg:max-w-[calc(100%-2rem)] lg:px-3 lg:text-sm">

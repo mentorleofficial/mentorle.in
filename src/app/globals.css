@@ -5,6 +5,8 @@
 }
 
 @theme {
+  /* The header's full desktop nav (six links beside the centred logo) needs 1400px; below it, the menu button. */
+  --breakpoint-nav: 87.5rem;
   --color-brand: #e8501b;
   --color-brand-dark: #b6370a;
   --color-ink: #2b2b2b;

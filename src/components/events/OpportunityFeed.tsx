@@ -7,6 +7,7 @@ import { useMemo, useRef, useState } from "react";
 import { PeopleIcon, PinIcon, WalletIcon } from "@/components/events/OpportunityIcons";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { Opportunity, OpportunityFilter, OpportunityType } from "@/data/events";
+import { canOptimizeImage } from "@/lib/images";
 
 type OpportunityFeedProps = {
   opportunities: Opportunity[];
@@ -121,8 +122,8 @@ export function OpportunityFeed({ opportunities, filters: allFilters, ctaLabels,
                     alt={item.media.alt}
                     fill
                     sizes="(min-width: 1024px) 27rem, (min-width: 640px) 50vw, 100vw"
-                    // Event banners come from many hosts, so they skip the image optimizer (like the event page).
-                    unoptimized={/^https?:/.test(item.media.src)}
+                    // Banners on the platform's storage are resized; links to other hosts load as they are.
+                    unoptimized={!canOptimizeImage(item.media.src)}
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                 ) : (

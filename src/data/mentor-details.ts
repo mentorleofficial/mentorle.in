@@ -36,6 +36,7 @@ export type MentorProfile = {
   bio: string;
   expertise: string[];
   yearsExperience: number;
+  tierName: string | null; // set by admins on the platform; decides the price of paid sessions
   currentOrganization: string | null;
   currentRole: string | null;
   linkedinUrl: string | null;
@@ -54,7 +55,9 @@ export const formatMonth = (yyyyMm: string) => {
   return month ? `${MONTHS[month - 1]} ${year}` : String(year);
 };
 
-export const formatPrice = (price: number) => (price > 0 ? `₹${price.toLocaleString("en-IN")}` : "Free");
+// Member discounts can leave paise (₹449.10): always two decimals then, like Cashfree's checkout shows.
+export const formatPrice = (price: number) =>
+  price > 0 ? `₹${price.toLocaleString("en-IN", { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}` : "Free";
 
 export function mentorView(mentor: MentorProfile) {
   const firstName = mentor.fullName.split(" ")[0];
@@ -73,6 +76,7 @@ export function mentorView(mentor: MentorProfile) {
 
 export const mentorDetailCopy = {
   yearsLabel: "Years of Experience",
+  tierLabel: (tierName: string) => `${tierName} mentor`,
   bookSession: "Book a Session",
   linkedin: "LinkedIn",
   portfolio: "Portfolio",

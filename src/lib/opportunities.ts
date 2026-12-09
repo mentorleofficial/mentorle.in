@@ -42,7 +42,7 @@ export async function getOpportunities(): Promise<Opportunity[]> {
       external: true,
       cta: copy.huptle.cta,
       note: copy.huptle.note,
-      media: { kind: "poster", brand: copy.huptle.poster, corner: job.mode || copy.huptle.job },
+      media: { kind: "image", ...copy.huptle.image },
     }));
 
   return [...fromEvents, ...fromJobs];

@@ -12,7 +12,7 @@ Where the Figma designs differ from the written specifications. The site is bein
 
 **Status key:** `Open` = needs a decision · `Resolved` = decided (note the outcome) · `Built as design` = shipped following Figma, still needs sign-off.
 
-_Last updated: 2026-10-13 — Homepage, Find a Mentor, Mentorle Plus, Speaker Hub, Become a Mentor, Events & Summits, Enterprise and Community built._
+_Last updated: 2026-12-04 — mentor tiers and fixed session pricing (§26)._
 
 ---
 
@@ -141,7 +141,7 @@ The earnings numbers on this page **match the spec**: format prices and payouts 
 | B12 | Payout and pricing facts | The spec's take-home model, gross-up pricing, payout schedule and ranking formula (BP §1–§4). | No longer explained on the page. | Open: confirm this is intended; mentors now only see tier prices and the FAQ. |
 | B13 | "See how it works" (hero) | — | No destination designed. | Scrolls to "What happens after you apply". |
 | B14 | "Book a Session" (banner) | — | A mentee action on the mentor recruitment page. | Opens Find a Mentor. Open: should it be "Become a Mentor" instead? |
-| B15 | FAQ answers | — | Only the first answer is written. | The other three are placeholder copy based on the platform's rules (topics chosen at setup, take-home within the tier's range, tier confirmed after review, payouts every Tuesday). Needs sign-off. |
+| B15 | FAQ answers | — | Only the first answer is written. | The other three are placeholder copy based on the platform's rules (topics chosen at setup, take-home within the tier’s range, tier confirmed after review, payouts every Tuesday). The prices answer was rewritten for fixed tier pricing on 2026-12-04 (TP8). Needs sign-off. |
 | B16 | "See what you would earn" on Community, Enterprise and Events | — | Those heroes still link to the removed calculator. | Now scroll to the tier grid (`/become-a-mentor#tiers`), which shows what each tier earns. |
 | B17 | FAQ column | — | The FAQ block sits 10px left of the page column. | Aligned to the page column like every other section. |
 
@@ -469,3 +469,30 @@ No Figma (only the consent bar is visible). Developer-level setup from the SEO/A
 | SE8 | Search Console | Checklist. | Verify the domain property with a DNS TXT record (preferred), or set `NEXT_PUBLIC_GSC_VERIFICATION` for the meta tag; then submit `https://mentorle.in/sitemap.xml`. | Needs owner |
 | SE9 | Headings and alt text | Checklist. | One h1 per page (book pages: the book, with the catalogue band's title as h2 behind it); screen-reader-only h2s where the design goes from the hero to card titles (mentor directory, books, offers, plans, speakers). All images have alt text (decorative ones empty). | Built |
 | SE10 | Speed | Checklist. | Lighthouse mobile (production build, local): SEO 100 (92 on mentor/book pages, where Lighthouse misses the streamed description; Googlebot reads it), Best Practices 100, Accessibility 96–100, Performance 81–86, CLS 0 (book covers now reserve their space). LCP 3.6–4.8 s on throttled mobile is mostly the hero intro animation (text revealed by GSAP); kept as designed. Accessibility 96: small `muted` (#808080) and `brand` (#E8501B) text on white is below 4.5:1 contrast. | Decide with senior |
+
+## 26. Mentor tiers and fixed session pricing — built 2026-12-04
+
+From BP §1, §2A and §4 and the user's decisions (no Figma for the admin or mentor screens). Platform migration `20261204120000_mentor_tier_pricing`. Mentors no longer set prices: an offering is the title, description, category, length (15/30/45/60/90 min) and whether it's free. A paid offering's price comes from an admin grid of tier × length (Admin → Settings → Payments → Session pricing), and the mentor is paid that cell's payout. Admins assign each mentor's tier by hand (Admin → Users → a mentor; new mentors start on Starter) and can edit the grid any time: new bookings use the new price at once, existing bookings keep the price and payout saved on their order. Paid group events keep the mentor's own price (commission applies); plan free sessions are unchanged.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| TP1 | Price grid | BP §1 (one 45-min price per tier) and BP §4 (one price per length for everyone) disagree. User: a tier × length grid, starting from the formula, reviewed before launch. | Starting grid from the formula (payout = hourly × minutes ÷ 60; price = payout ÷ (1 − 30% − 2.36%), rounded up to ₹…99) with hourly payouts of ₹500 Starter, ₹800 Verified, ₹1,200 Lead, ₹2,500 Elite. E.g. 45 min: ₹599 / ₹899 / ₹1,399 / ₹2,799 (payout ₹375 / ₹600 / ₹900 / ₹1,875). The admin grid shows a suggested price and Mentorle's margin per cell, and can fill a tier from an hourly payout. | Needs price review |
+| TP2 | Elite | BP §1: ₹2,499–₹4,999 range. User: one admin-editable price per length for now. | One price per length, like the other tiers. | Built |
+| TP3 | Tier assignment | User: admins by hand for now; automate later (experience, work on Mentorle, sessions run). | Admin → Users → a mentor → Tier; the users list shows each mentor's tier. Only admins can change it (enforced in the database). Existing mentors start on Starter. | Assign tiers before launch |
+| TP4 | What mentors see | BP §2A: mentors see their take-home, never the price minus a cut. | Offerings page: their tier, "You earn ₹X" per length, a "Free session" switch; no price field. | Built |
+| TP5 | Existing offerings | — | Lengths outside 15/30/45/60/90 move to the nearest one; free stays free; paid ones take the grid price for their mentor's tier. | Built |
+| TP6 | Tier badge on mentorle.in | No design. | "<Tier> mentor" label on the mentor card photo (top left, same style as the experience badge) and on the profile's photo card. | Needs design review |
+| TP7 | Become a Mentor tier cards | Cards showed BP §1 payouts (₹250 / ₹400 / ₹700 for 45 min, ₹1,750–3,500 for Elite 60 min). | Tiers 1–4 now show the live payout from the grid for the same length (₹375 / ₹600 / ₹900 / ₹2,500 with the starting grid). The ₹99 async card is unchanged (not part of the grid). | Built |
+| TP8 | Become a Mentor copy | Spec: mentors name their take-home within a tier range; tier price floors. | Tier intro, "You set up", the FAQ "Can I set my own session prices?" answer and the "Tier price floors" card ("Fixed session prices") now describe fixed prices per tier and length. | Needs sign-off |
+| TP9 | Ranking by fair price, price floors | BP §2B (Fair_Price_Index) and BP §9 Fix 7. | Not built: with fixed prices there's nothing to rank or floor. | Resolved |
+| HU10 | Huptle job card image | User: use the supplied Huptle image. | Every Huptle job card shows `public/events-and-summits/huptle.webp` (the Huptle logo, converted from JPEG, 33 KB → 8 KB) instead of the dark poster; the work mode still shows in the location line when there's no location. | Built |
+
+## 27. Client feedback: navigation, mentor login, role lock — 2026-12-08
+
+From the client's feedback list (no Figma for these changes).
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| FB1 | Header nav | Figma header: Mentors, Events, Community, Pricing (Offers and Books added later). Client: drop Community, add Become a Mentor, rename Offers to Student Offers. | Header: Mentors, Events, Student Offers, Books, Become a Mentor, Pricing. Community stays in the footer's Platform column. With the longer labels the full nav needs 1400px beside the centred logo, so the menu button now shows below 1400px (was 1280px). | Built |
+| FB2 | Login as Mentor | Client: a mentor login option on the login and sign-up pages, going to platform.mentorle.in. | Under the login and sign-up forms (and the event quick signup): an "Are you a mentor?" divider and an outlined full-width "Login as Mentor" button to the platform's login. | Needs design review |
+| FB3 | Role lock | Client: mentors can't log in on mentorle.in and mentees can't log in on the platform. | mentorle.in already signs mentor and admin accounts out and points them to the platform. The platform now does the same for mentees, pointing them to mentorle.in. | Built |
