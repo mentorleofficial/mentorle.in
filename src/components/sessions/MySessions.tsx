@@ -19,6 +19,20 @@ import { prefetchFor } from "@/lib/routes";
 type Tab = "upcoming" | "past" | "tasks";
 // /sessions#action-items (the bell's "New Action Item Assigned") opens the Action items tab.
 const TASKS_HASH = "#action-items";
+// /sessions?rate=<session id> (the platform's "How was your session?" email) opens that session's rating. The id is
+// kept in sessionStorage so it survives signing in first.
+const RATE_PARAM = "rate";
+const RATE_KEY = "mentorle:rateSession";
+
+function takePendingRating() {
+  try {
+    const id = sessionStorage.getItem(RATE_KEY);
+    sessionStorage.removeItem(RATE_KEY);
+    return id;
+  } catch {
+    return null;
+  }
+}
 
 const tabClasses = (active: boolean) =>
   `inline-flex h-[2.3125rem] items-center gap-2 border px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
@@ -26,6 +40,19 @@ const tabClasses = (active: boolean) =>
   }`;
 
 export function MySessions() {
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get(RATE_PARAM);
+    if (!id) return;
+    try {
+      sessionStorage.setItem(RATE_KEY, id);
+    } catch {
+      /* storage blocked: the email link just opens the list */
+    }
+    url.searchParams.delete(RATE_PARAM);
+    history.replaceState(history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
   return (
     <AccountGate path="/sessions" loading={copy.loading} signedOut={copy.gate.signedOut} profileGate={copy.gate.finishProfile}>
       <SessionList />
@@ -49,6 +76,12 @@ function SessionList() {
       const [sessions, items] = await Promise.all([sessionsService.listMine(user.id), actionItemsService.listMine(user.id)]);
       const filesAllowed = await actionItemsService.filesAllowed([...new Set(items.map((item) => item.mentorId))]);
       setData({ sessions, items, filesAllowed });
+      const pending = takePendingRating();
+      const toRate = pending ? sessions.find((session) => session.id === pending) : undefined;
+      if (toRate) {
+        setTabState("past");
+        if (toRate.status === "completed" && !toRate.myRating) setRating(toRate);
+      }
       setFailed(false);
       setNow(Date.now());
     } catch {

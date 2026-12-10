@@ -37,8 +37,10 @@ export function ResetLinkFlow() {
     const accessToken = params.get("access_token");
     const refreshToken = params.get("refresh_token");
     (async () => {
-      // No recovery tokens: an expired link (Supabase sends #error=…), a used one, or a bare visit.
-      if (params.get("type") !== "recovery" || !accessToken || !refreshToken) return setState("expired");
+      // No recovery tokens: an expired link (Supabase sends #error=…), a used one, or a bare visit. An admin's
+      // invite (Admin → Users on the platform) lands here too, to set the first password.
+      const type = params.get("type");
+      if ((type !== "recovery" && type !== "invite") || !accessToken || !refreshToken) return setState("expired");
       const client = recoverySupabase();
       const { data, error } = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
       if (error || !data.user) return setState("expired");
