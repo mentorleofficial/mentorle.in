@@ -5,11 +5,14 @@ import { useCallback, useEffect, useState } from "react";
 import { AccountGate, AccountLoading, AccountNotice } from "@/components/account/AccountGate";
 import { ActionItems } from "@/components/sessions/ActionItems";
 import { RateSessionDialog } from "@/components/sessions/RateSessionDialog";
+import { EventDayCard } from "@/components/sessions/EventDayCard";
 import { SessionCard } from "@/components/sessions/SessionCard";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { sessionsCopy as copy } from "@/data/sessions";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { istDayKey } from "@/lib/dates";
+import { listMyEventDays } from "@/lib/events/myEvents";
+import type { MyEventDay } from "@/lib/events/myEvents";
 import { actionItemsService } from "@/lib/sessions/actionItems";
 import type { ActionItem } from "@/lib/sessions/actionItems";
 import { sessionsService, splitSessions } from "@/lib/sessions/service";
@@ -60,7 +63,10 @@ export function MySessions() {
   );
 }
 
-type Data = { sessions: MySession[]; items: ActionItem[]; filesAllowed: Map<string, boolean> };
+type Data = { sessions: MySession[]; items: ActionItem[]; filesAllowed: Map<string, boolean>; eventDays: MyEventDay[] };
+
+// Upcoming sessions and registered event days in one list, soonest first.
+type UpcomingEntry = { kind: "session"; startsAt: string; session: MySession } | { kind: "event"; startsAt: string; day: MyEventDay };
 
 function SessionList() {
   const { user } = useAuth();
@@ -73,9 +79,14 @@ function SessionList() {
   const load = useCallback(async () => {
     if (!user) return;
     try {
-      const [sessions, items] = await Promise.all([sessionsService.listMine(user.id), actionItemsService.listMine(user.id)]);
+      const [sessions, items, eventDays] = await Promise.all([
+        sessionsService.listMine(user.id),
+        actionItemsService.listMine(user.id),
+        // Event days are extra: if they can't load, the sessions still show.
+        listMyEventDays(user.id).catch(() => [] as MyEventDay[]),
+      ]);
       const filesAllowed = await actionItemsService.filesAllowed([...new Set(items.map((item) => item.mentorId))]);
-      setData({ sessions, items, filesAllowed });
+      setData({ sessions, items, filesAllowed, eventDays });
       const pending = takePendingRating();
       const toRate = pending ? sessions.find((session) => session.id === pending) : undefined;
       if (toRate) {
@@ -124,11 +135,15 @@ function SessionList() {
     );
   if (!data || !user) return <AccountLoading label={copy.loading} />;
 
-  const { sessions, items, filesAllowed } = data;
+  const { sessions, items, filesAllowed, eventDays } = data;
   const { upcoming, past } = splitSessions(sessions, now);
+  const upcomingEntries: UpcomingEntry[] = [
+    ...upcoming.map((session) => ({ kind: "session" as const, startsAt: session.startsAt, session })),
+    ...eventDays.filter((day) => Date.parse(day.endsAt) > now).map((day) => ({ kind: "event" as const, startsAt: day.startsAt, day })),
+  ].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   const openItems = items.filter((item) => !item.done).length;
-  const counts: Record<Tab, number> = { upcoming: upcoming.length, past: past.length, tasks: openItems };
-  const list = tab === "upcoming" ? upcoming : past;
+  const counts: Record<Tab, number> = { upcoming: upcomingEntries.length, past: past.length, tasks: openItems };
+  const list = tab === "upcoming" ? upcomingEntries : past;
   const empty = copy.empty[tab];
   const itemsFor = (sessionId: string) => {
     const mine = items.filter((item) => item.sessionId === sessionId);
@@ -170,14 +185,32 @@ function SessionList() {
           </div>
         ) : tab === "tasks" ? (
           <ActionItems items={items} sessions={sessions} userId={user.id} filesAllowed={filesAllowed} today={istDayKey(new Date(now))} onChange={updateItem} />
+        ) : tab === "upcoming" ? (
+          <div key={tab} className="grid gap-5">
+            {upcomingEntries.map((entry, index) =>
+              entry.kind === "event" ? (
+                <EventDayCard key={entry.day.key} day={entry.day} highlight={index === 0} now={now} />
+              ) : (
+                <SessionCard
+                  key={entry.session.id}
+                  session={entry.session}
+                  upcoming
+                  highlight={index === 0}
+                  now={now}
+                  actionItems={itemsFor(entry.session.id)}
+                  onShowActionItems={() => setTab("tasks")}
+                />
+              ),
+            )}
+          </div>
         ) : (
           <div key={tab} className="grid gap-5">
-            {list.map((session, index) => (
+            {past.map((session) => (
               <SessionCard
                 key={session.id}
                 session={session}
-                upcoming={tab === "upcoming"}
-                highlight={tab === "upcoming" && index === 0}
+                upcoming={false}
+                highlight={false}
                 now={now}
                 actionItems={itemsFor(session.id)}
                 onShowActionItems={() => setTab("tasks")}

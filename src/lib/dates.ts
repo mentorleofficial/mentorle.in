@@ -11,6 +11,22 @@ export const formatEventDate = (iso: string) => dateFormat.format(new Date(iso))
 export const formatEventTime = (iso: string) => `${timeFormat.format(new Date(iso)).replace(/ /g, " ")} IST`; // 11:00 AM IST
 export const formatEventDateTime = (iso: string) => `${formatEventDate(iso)} · ${formatEventTime(iso)}`;
 
+const monthDayFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, month: "long", day: "numeric" });
+const dayOnlyFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, day: "numeric" });
+const yearFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, year: "numeric" });
+const monthFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, month: "long" });
+// The dates of a multi-day event: "December 13 – 15, 2026", "December 30 – January 1, 2027",
+// "December 30, 2026 – January 1, 2027" across years; one date when both fall on the same IST day.
+export function formatEventDateRange(startIso: string, endIso: string) {
+  const start = new Date(startIso);
+  const end = new Date(endIso);
+  if (istDayKey(start) === istDayKey(end)) return formatEventDate(startIso);
+  const [startYear, endYear] = [yearFormat.format(start), yearFormat.format(end)];
+  if (startYear !== endYear) return `${formatEventDate(startIso)} – ${formatEventDate(endIso)}`;
+  if (monthFormat.format(start) === monthFormat.format(end)) return `${monthDayFormat.format(start)} – ${dayOnlyFormat.format(end)}, ${endYear}`;
+  return `${monthDayFormat.format(start)} – ${monthDayFormat.format(end)}, ${endYear}`;
+}
+
 const dayFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const clock = (iso: string) => formatEventTime(iso).replace(/ IST$/, "");
 

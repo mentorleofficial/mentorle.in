@@ -496,3 +496,15 @@ From the client's feedback list (no Figma for these changes).
 | FB1 | Header nav | Figma header: Mentors, Events, Community, Pricing (Offers and Books added later). Client: drop Community, add Become a Mentor, rename Offers to Student Offers. | Header: Mentors, Events, Student Offers, Books, Become a Mentor, Pricing. Community stays in the footer's Platform column. With the longer labels the full nav needs 1400px beside the centred logo, so the menu button now shows below 1400px (was 1280px). | Built |
 | FB2 | Login as Mentor | Client: a mentor login option on the login and sign-up pages, going to platform.mentorle.in. | Under the login and sign-up forms (and the event quick signup): an "Are you a mentor?" divider and an outlined full-width "Login as Mentor" button to the platform's login. | Needs design review |
 | FB3 | Role lock | Client: mentors can't log in on mentorle.in and mentees can't log in on the platform. | mentorle.in already signs mentor and admin accounts out and points them to the platform. The platform now does the same for mentees, pointing them to mentorle.in. | Built |
+
+## 28. Multi-day events — built 2026-12-10
+
+No Figma: built from the event detail and My sessions patterns (DESIGN-SYSTEM, "Multi-day events" and "Event day card").
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| MD1 | Multi-day clarity | Client: make it clear to registrants that an event runs over several days, with a session each day. | Event pages show "3-day event" in the hero, the date range and day count in the details card and cover, and a Schedule section first in the main column ("Registering signs you up for every day"). Cards in the homepage carousel and the Events feed show the day count. | Needs review (no design) |
+| MD2 | Per-day join links | The platform already stores a link per session; mentorle.in only showed the event-wide link (multi-session events had none). | Registered attendees get each day's own link in the schedule, the registration box and My sessions. | Built |
+| MD3 | Range events | An event entered as one range over several dates (e.g. 10 AM 12 Dec → 5 PM 14 Dec). | Treated as one session a day (10 AM – 5 PM each day) when the end time is after the start time; otherwise one continuous event. The platform's event form explains this. | Needs review |
+| MD4 | Emails | — | New: a "You're registered" email listing every day with its link and a calendar file (all days), and a reminder 30 minutes before each day. | Built |
+| MD5 | My sessions | — | Registered event days appear in Upcoming, one card per day ("Event · Day 2 of 3"). | Needs review (no design) |

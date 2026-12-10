@@ -1,12 +1,13 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { CoverIcon, EventDetail, EventSpeaker, EventStatus } from "@/data/event-details";
+import type { CoverIcon, EventDay, EventDetail, EventSpeaker, EventStatus } from "@/data/event-details";
 import { eventDetailCopy } from "@/data/event-details";
 import type { GatheringEvent, ImageAsset } from "@/data/home";
-import { formatEventDate, formatEventDay, formatEventTimeRange } from "@/lib/dates";
+import { formatEventDate, formatEventDateRange, formatEventDay, formatEventTimeRange } from "@/lib/dates";
 import { publicSupabase } from "@/lib/supabase/public";
 
 // Events from the platform's events_programs table (public read). Only the columns below are selected:
-// meeting_link must never reach the page, since it's meant for registered attendees only.
+// meeting_link must never reach the page, since it's meant for registered attendees only. `days` is the computed
+// event_days() column: the event's day-by-day schedule, with no links (platform migration 20261210120000).
 // Cached for everyone for about a minute, tagged "events".
 
 const COLUMNS = [
@@ -35,6 +36,7 @@ const COLUMNS = [
   "price",
   "registration_link",
   "updated_at",
+  "days:event_days",
 ].join(",");
 
 type EventRow = {
@@ -63,6 +65,7 @@ type EventRow = {
   price: number | string | null;
   registration_link: string | null;
   updated_at: string | null;
+  days: { id: string; title: string | null; starts_at: string; ends_at: string }[] | null;
 };
 
 const KINDS: Record<string, string> = {
@@ -109,6 +112,14 @@ function statusOf(row: EventRow, now: number): EventStatus {
   return now <= Math.max(end, start) ? "live" : "completed";
 }
 
+// The schedule from event_days(); a row from before that column existed falls back to one day, start to end.
+function daysOf(row: EventRow): EventDay[] {
+  const days = (row.days ?? [])
+    .filter((day) => day?.id && day.starts_at && day.ends_at)
+    .map((day) => ({ id: day.id, title: day.title ? plain(day.title).trim() || null : null, startsAt: day.starts_at, endsAt: day.ends_at }));
+  return days.length ? days : [{ id: "main", title: null, startsAt: row.start_date, endsAt: row.end_date ?? row.start_date }];
+}
+
 function toDetail(row: EventRow, now: number): EventDetail {
   const status = statusOf(row, now);
   const host = isPlaceholderPlace(row.college_name) ? "Mentorle" : row.college_name!.trim();
@@ -137,6 +148,7 @@ function toDetail(row: EventRow, now: number): EventDetail {
   return {
     id: row.id,
     slug: row.slug,
+    days: daysOf(row),
     updatedAt: row.updated_at,
     kind,
     status,
@@ -164,7 +176,10 @@ function toDetail(row: EventRow, now: number): EventDetail {
 }
 
 async function fetchEvents(): Promise<EventRow[]> {
-  const { data, error } = await publicSupabase().from("events_programs").select(COLUMNS).order("start_date", { ascending: true });
+  const read = (columns: string) => publicSupabase().from("events_programs").select(columns).order("start_date", { ascending: true });
+  let { data, error } = await read(COLUMNS);
+  // A database without event_days() yet (the platform migration not applied): one day per event, as before.
+  if (error && /event_days/.test(error.message)) ({ data, error } = await read(COLUMNS.replace(",days:event_days", "")));
   if (error) throw new Error(`events_programs read failed: ${error.message}`);
   return (data ?? []) as unknown as EventRow[];
 }
@@ -219,11 +234,15 @@ export async function getGatherings(limit = 5): Promise<GatheringEvent[]> {
       ...image,
       tag: open ? event.kind : `${event.kind} · ${eventDetailCopy.status.completed}`,
       title: event.title,
-      date: formatEventDate(event.startsAt),
+      date: event.days.length > 1 ? formatEventDateRange(event.startsAt, event.endsAt) : formatEventDate(event.startsAt),
       description: event.subtitle ?? excerpt(event.about),
       alt: event.banner?.alt ?? "",
       cta: { label: event.registration ? event.registration.label : eventDetailCopy.viewEvent, href: `/events/${event.slug}` },
-      when: { time: formatEventTimeRange(event.startsAt, event.endsAt), day: formatEventDay(event.startsAt) },
+      // A multi-day event shows its first day's hours and the day count ("Sunday, 13 December 2026 · 3 days").
+      when:
+        event.days.length > 1
+          ? { time: formatEventTimeRange(event.days[0].startsAt, event.days[0].endsAt), day: `${formatEventDay(event.startsAt)} · ${eventDetailCopy.multiDay.category(event.days.length)}` }
+          : { time: formatEventTimeRange(event.startsAt, event.endsAt), day: formatEventDay(event.startsAt) },
     };
   });
 }

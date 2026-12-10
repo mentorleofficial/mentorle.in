@@ -1,12 +1,13 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { JoinLink, RegisterAction } from "@/components/event-detail/RegisterAction";
 import { eventDetailCopy } from "@/data/event-details";
 import type { EventDetail, EventSpeaker } from "@/data/event-details";
 import { initialsOf } from "@/lib/initials";
-import { formatEventDateTime } from "@/lib/dates";
+import { formatEventDateRange, formatEventDateTime, formatEventTimeRange } from "@/lib/dates";
 import { canOptimizeImage } from "@/lib/images";
 
-const { details, registration, sections } = eventDetailCopy;
+const { details, registration, sections, multiDay } = eventDetailCopy;
 
 const cardTitle = "text-2xl leading-tight font-medium text-ink";
 
@@ -14,8 +15,29 @@ const cardTitle = "text-2xl leading-tight font-medium text-ink";
 // registrations get RegisterAction (client: depends on who's signed in); everything else shows the closed state.
 export function EventDetailsCard({ event }: { event: EventDetail }) {
   const deadline = formatEventDateTime(event.registrationDeadline);
-  const rows = [
-    { icon: "/event-detail/date-and-time.svg", width: 18, height: 20, label: details.dateTime, value: formatEventDateTime(event.startsAt) },
+  const days = event.days.length;
+  // A multi-day event shows its dates, the day count and a link down to the schedule.
+  const dateRow =
+    days > 1
+      ? {
+          icon: "/event-detail/date-and-time.svg",
+          width: 18,
+          height: 20,
+          label: details.dates,
+          value: formatEventDateRange(event.startsAt, event.endsAt),
+          extra: (
+            <>
+              {multiDay.summary(days)} · {formatEventTimeRange(event.days[0].startsAt, event.days[0].endsAt)} {details.firstDay}
+              <br />
+              <a href="#schedule" className="text-ink underline underline-offset-4 transition-colors hover:text-brand-dark">
+                {details.seeSchedule}
+              </a>
+            </>
+          ),
+        }
+      : { icon: "/event-detail/date-and-time.svg", width: 18, height: 20, label: details.dateTime, value: formatEventDateTime(event.startsAt) };
+  const rows: { icon: string; width: number; height: number; label: string; value: string; extra?: ReactNode }[] = [
+    dateRow,
     { icon: "/event-detail/location.svg", width: 22, height: 22, label: details.location, value: event.venue },
     { icon: "/event-detail/deadline.svg", width: 20, height: 20, label: details.deadline, value: deadline },
   ];
@@ -43,6 +65,7 @@ export function EventDetailsCard({ event }: { event: EventDetail }) {
             <div>
               <dt className="text-sm text-ink-soft">{row.label}</dt>
               <dd className="mt-1.5 text-base text-ink">{row.value}</dd>
+              {row.extra && <dd className="mt-1.5 text-sm leading-relaxed text-ink-soft">{row.extra}</dd>}
             </div>
           </div>
         ))}
@@ -62,7 +85,7 @@ export function EventDetailsCard({ event }: { event: EventDetail }) {
             </button>
             <p className="mt-5 text-sm text-ink-soft">{note}</p>
             {/* Happening now: registered attendees get the meeting link (nobody else can read it). */}
-            {event.status === "live" && <JoinLink eventId={event.id} />}
+            {event.status === "live" && <JoinLink event={event} />}
           </>
         )}
       </div>

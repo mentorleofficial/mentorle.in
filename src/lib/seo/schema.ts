@@ -112,6 +112,18 @@ export function eventSchema(event: EventDetail) {
       : { "@type": "Place", name: event.venue, address: { "@type": "PostalAddress", streetAddress: event.venue, addressCountry: "IN" } },
     organizer: event.host === SITE_NAME ? org : { "@type": "Organization", name: event.host },
     performer: event.speakers.map((speaker) => ({ "@type": "Person", name: speaker.name })),
+    // A multi-day event lists each day as a sub-event.
+    subEvent:
+      event.days.length > 1
+        ? event.days.map((day, index) => ({
+            "@type": "Event",
+            name: `${event.title}: Day ${index + 1}${day.title ? ` (${day.title})` : ""}`,
+            startDate: day.startsAt,
+            endDate: day.endsAt,
+            eventAttendanceMode: online ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode",
+            location: online ? { "@type": "VirtualLocation", url: url(path) } : { "@type": "Place", name: event.venue },
+          }))
+        : undefined,
     offers: registration
       ? {
           "@type": "Offer",

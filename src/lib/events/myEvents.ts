@@ -1,0 +1,59 @@
+"use client";
+
+import { browserSupabase } from "@/lib/supabase/browser";
+
+/*
+ * The signed-in mentee's registered event days for My sessions: one entry per day of each event they're registered
+ * for (event_days(), so a 3-day event gives three entries), with that day's join link from
+ * get_event_meeting_links (it answers registered attendees only). Cancelled events are left out.
+ */
+
+export type MyEventDay = {
+  key: string; // `${eventId}:${dayId}`
+  eventId: string;
+  slug: string;
+  eventTitle: string;
+  dayTitle: string | null;
+  dayNumber: number;
+  dayCount: number;
+  startsAt: string;
+  endsAt: string;
+  link: string | null;
+};
+
+type EventRow = { id: string; slug: string | null; title: string; status: string | null; days: { id: string; title: string | null; starts_at: string; ends_at: string }[] | null };
+type LinkRow = { event_id: string; meeting_link: string | null; session_links: Record<string, string> | null };
+
+export async function listMyEventDays(userId: string): Promise<MyEventDay[]> {
+  const db = browserSupabase();
+  const { data: registrations, error } = await db.from("event_participants").select("event_id").eq("user_id", userId);
+  if (error) throw new Error(`event registrations failed: ${error.message}`);
+  const ids = [...new Set((registrations ?? []).map((row) => row.event_id as string))];
+  if (!ids.length) return [];
+
+  const [{ data: events, error: eventsError }, { data: links }] = await Promise.all([
+    db.from("events_programs").select("id, slug, title, status, days:event_days").in("id", ids),
+    db.rpc("get_event_meeting_links", { _event_ids: ids }),
+  ]);
+  if (eventsError) throw new Error(`events failed: ${eventsError.message}`);
+  const linksById = new Map(((links ?? []) as LinkRow[]).map((row) => [row.event_id, row]));
+
+  return ((events ?? []) as unknown as EventRow[])
+    .filter((event) => event.slug && event.status !== "cancelled")
+    .flatMap((event) => {
+      const days = (event.days ?? []).filter((day) => day?.id && day.starts_at && day.ends_at);
+      const link = linksById.get(event.id);
+      return days.map((day, index) => ({
+        key: `${event.id}:${day.id}`,
+        eventId: event.id,
+        slug: event.slug!,
+        eventTitle: event.title.trim(),
+        dayTitle: day.title?.trim() || null,
+        dayNumber: index + 1,
+        dayCount: days.length,
+        startsAt: day.starts_at,
+        endsAt: day.ends_at,
+        link: link ? link.session_links?.[day.id] || link.meeting_link || null : null,
+      }));
+    });
+}

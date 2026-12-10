@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { eventDetailCopy } from "@/data/event-details";
 import type { CoverIcon, EventDetail } from "@/data/event-details";
-import { formatEventDate, formatEventTime } from "@/lib/dates";
+import { formatEventDate, formatEventDateRange, formatEventTime } from "@/lib/dates";
 import { canOptimizeImage } from "@/lib/images";
 
 const coverIcons: Record<CoverIcon, { src: string; width: number; height: number }> = {
@@ -35,10 +35,11 @@ export function EventCover({ event }: { event: EventDetail }) {
         ) : (
           <span />
         )}
+        {/* A multi-day event shows its dates and day count. */}
         <p className="shrink-0 text-right text-sm leading-[1.375rem]">
-          {formatEventDate(event.startsAt)}
+          {event.days.length > 1 ? formatEventDateRange(event.startsAt, event.endsAt) : formatEventDate(event.startsAt)}
           <br />
-          <span className="text-white/80">{formatEventTime(event.startsAt)}</span>
+          <span className="text-white/80">{event.days.length > 1 ? eventDetailCopy.multiDay.summary(event.days.length) : formatEventTime(event.startsAt)}</span>
         </p>
       </div>
     </div>

@@ -22,6 +22,13 @@ export const sessionsCopy = {
   movedFrom: (when: string) => `Moved from ${when}`,
   cancelledReason: (reason: string) => `Reason: ${reason}`,
   status: { booked: "Booked", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" } as Record<string, string>,
+  // Registered event days (a multi-day event shows one card per day).
+  event: {
+    chip: "Event",
+    day: (n: number, total: number) => `Day ${n} of ${total}`,
+    view: "View event",
+    noLink: "The join link will appear here once the host adds it.",
+  },
   // Placeholder copy (MS3): only the mentor or a Mentorle admin cancels or reschedules a session.
   final: "Booked times are final. If something comes up, your mentor or the Mentorle team can move or cancel a session, and you’ll get an email.",
   // Past sessions: the mentee's rating and the mentor's feedback.

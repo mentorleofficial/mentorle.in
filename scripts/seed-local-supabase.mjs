@@ -291,12 +291,67 @@ const events = [
   },
 ];
 
+// Multi-day events, dated from today so they stay upcoming: one with a day-by-day session list (the event form's
+// "Multiple Sessions", each day with its own link) and one entered as a single range over three days.
+const istDate = (daysAhead) => new Date(Date.now() + daysAhead * 86_400_000 + 5.5 * 3_600_000).toISOString().slice(0, 10);
+const bootcampDays = [
+  { id: "day-1", title: "Foundations: arrays and strings", date: istDate(3), start_time: "18:00", end_time: "20:00", meeting_link: "https://meet.jit.si/mentorle-dsa-day-1" },
+  { id: "day-2", title: "Trees and graphs", date: istDate(4), start_time: "18:00", end_time: "20:00", meeting_link: "https://meet.jit.si/mentorle-dsa-day-2" },
+  { id: "day-3", title: "Mock interviews", date: istDate(5), start_time: "18:00", end_time: "20:30", meeting_link: "https://meet.jit.si/mentorle-dsa-day-3" },
+];
+const multiDay = [
+  {
+    slug: "dsa-interview-bootcamp",
+    title: "DSA Interview Bootcamp",
+    subtitle: "Three evenings of problem solving with working engineers",
+    event_type: "bootcamp",
+    status: "upcoming",
+    college_name: "Online",
+    location: "Online",
+    start: `${bootcampDays[0].date}T18:00:00+05:30`,
+    end: `${bootcampDays[2].date}T20:30:00+05:30`,
+    sessions: bootcampDays,
+    registration_deadline: `${istDate(2)}T23:59:00+05:30`,
+    max_participants: 200,
+    description: "A three-day online bootcamp: patterns on day one, trees and graphs on day two, and live mock interviews on day three.",
+    learning_outcomes: "The ten patterns behind most interview questions\nHow to talk through a solution\nWhat interviewers score",
+    prerequisites: "Comfortable in one programming language",
+    highlights: ["Three live evenings", "Daily practice sets", "Mock interviews on the last day"],
+  },
+  {
+    slug: "startup-sprint-weekend",
+    title: "Startup Sprint Weekend",
+    subtitle: "Build and demo a product in three days",
+    event_type: "workshop",
+    status: "upcoming",
+    college_name: "Online",
+    location: "Online",
+    start: `${istDate(8)}T10:00:00+05:30`,
+    end: `${istDate(10)}T16:00:00+05:30`,
+    sessions: [],
+    meeting_link: "https://meet.jit.si/mentorle-sprint-weekend",
+    registration_deadline: `${istDate(7)}T23:59:00+05:30`,
+    description: "Three days, 10 AM to 4 PM: pick a problem, build a working product with mentors on call, and demo it on the last afternoon.",
+    learning_outcomes: "Scoping a product you can ship in a weekend\nDemoing to a panel",
+    prerequisites: "A laptop",
+    highlights: ["Mentors on call all weekend", "Demo day on day three"],
+  },
+];
+
 // One row per request: a bulk upsert needs every row to have the same keys.
 for (const { start, ...event } of events) {
   // Three hours long, so the platform's event form accepts the dates when an event is edited.
   const end = new Date(Date.parse(start) + 3 * 60 * 60 * 1000).toISOString();
   await upsert("events_programs", [{ ...event, start_date: start, end_date: end, start_time: start, created_by: adminId }], "slug");
   console.log(`event    ${event.slug}`);
+}
+// Links are moved into the private event_meeting_links table by a database trigger, which only sees the real row
+// id on an update (an upsert's insert step carries a new id), so rows are upserted without links, then updated.
+for (const { start, end, sessions, meeting_link, ...event } of multiDay) {
+  const bare = sessions.map((day) => Object.fromEntries(Object.entries(day).filter(([key]) => key !== "meeting_link")));
+  await upsert("events_programs", [{ ...event, sessions: bare, start_date: start, end_date: end, start_time: start, created_by: adminId }], "slug");
+  await api(`/rest/v1/events_programs?slug=eq.${event.slug}`, { method: "PATCH", body: { sessions, meeting_link: meeting_link ?? "" } });
+  console.log(`event    ${event.slug} (multi-day)`);
 }
 
 console.log(`\nadmin    admin@mentorle.local\nmentee   mentee@mentorle.local (${menteeId})\npassword ${PASSWORD} for every account`);
