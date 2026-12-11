@@ -59,6 +59,7 @@ export function SessionCard({ session, upcoming, highlight, now, actionItems, on
         <div className="flex flex-wrap items-center gap-2.5">
           {label && <span className="text-xs tracking-[0.06em] text-brand uppercase">{label}</span>}
           <span className={`inline-flex h-7 items-center px-3 text-xs ${chipTone[session.status] ?? chipTone.completed}`}>{copy.status[session.status] ?? session.status}</span>
+          {session.series && <span className="inline-flex h-7 items-center bg-surface px-3 text-xs text-ink">{copy.courseSession(session.series.index, session.series.total)}</span>}
         </div>
         <h3 className={`mt-3 text-xl leading-snug font-medium lg:text-2xl ${muted ? "text-ink-soft" : "text-ink"}`}>{session.title}</h3>
         <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">

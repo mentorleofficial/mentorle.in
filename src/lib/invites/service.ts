@@ -32,6 +32,7 @@ type Row = {
   mentor_avatar_url: string | null;
   mentor_slug: string;
   mentor_role: string | null;
+  session_count?: number | null;
 };
 
 const BOOKING_WINDOW_DAYS = 90;
@@ -59,6 +60,7 @@ export async function listMyInvites(): Promise<MyInvite[]> {
         price: row.is_free ? 0 : Number(row.price) || 0,
         hasOpenTimes: await hasOpenTimes(row.offering_id),
         plusEligible: Boolean(row.plus_eligible),
+        sessionCount: Math.max(1, Number(row.session_count) || 1),
       },
       mentor: {
         userId: row.mentor_id,

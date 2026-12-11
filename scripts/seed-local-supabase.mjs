@@ -135,6 +135,22 @@ const mentors = [
         category: "General Mentorship",
         visibility: "invite_only",
       },
+      {
+        // Courses (several sessions booked at once): featured on her profile.
+        title: "Brand Growth Bootcamp",
+        description: "Four weekly sessions to build your brand from positioning to a content plan, with homework between sessions.",
+        duration_minutes: 60,
+        category: "General Mentorship",
+        session_count: 4,
+      },
+      {
+        title: "LinkedIn Makeover Sprint",
+        description: "Three short sessions: audit your profile, rewrite it together, then plan a month of posts.",
+        duration_minutes: 30,
+        category: "Career Guidance",
+        is_free: true,
+        session_count: 3,
+      },
     ],
   },
   {
@@ -205,7 +221,7 @@ for (const [i, mentor] of mentors.entries()) {
   if (mentor.offerings.length) {
     await api("/rest/v1/mentorship_offerings", {
       method: "POST",
-      body: mentor.offerings.map((offering) => ({ is_free: false, visibility: "public", ...offering, mentor_id: userId, status: "active" })),
+      body: mentor.offerings.map((offering) => ({ is_free: false, visibility: "public", session_count: 1, ...offering, mentor_id: userId, status: "active" })),
     });
   }
   mentorIds[mentor.slug] = userId;

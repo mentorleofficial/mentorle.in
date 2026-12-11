@@ -10,6 +10,7 @@ import { track } from "@/lib/analytics";
  *   book        → rpc("book_session")        validates everything on the server and creates the session
  *   sendEmails  → functions "send-booking-email" (confirmation to mentee and mentor, once per session)
  *   bookFree    → rpc("book_plus_session")   a paid offering booked with the member's plan's free session
+ *   bookCourse  → rpc("book_course")         a free course: every session at once (sendCourseEmail: one email for all)
  * Paid offerings are otherwise refused by book_session; they go through checkout (src/lib/payments/checkout.ts).
  */
 
@@ -17,7 +18,7 @@ const db = () => browserSupabase();
 
 export class SlotTakenError extends Error {}
 
-export type LiveOffering = { title: string; description: string; durationMinutes: number; price: number; plusEligible: boolean };
+export type LiveOffering = { title: string; description: string; durationMinutes: number; price: number; plusEligible: boolean; sessionCount: number };
 
 export const bookingService = {
   // The offering straight from the database (public read of active offerings). The mentor page is cached for a
@@ -26,7 +27,7 @@ export const bookingService = {
   async offering(offeringId: string): Promise<LiveOffering | null> {
     const { data, error } = await db()
       .from("mentorship_offerings")
-      .select("id, title, description, duration_minutes, price, plus_eligible")
+      .select("id, title, description, duration_minutes, price, plus_eligible, session_count")
       .eq("id", offeringId)
       .eq("status", "active")
       .maybeSingle();
@@ -38,6 +39,7 @@ export const bookingService = {
       durationMinutes: Number(data.duration_minutes),
       price: Number(data.price) || 0,
       plusEligible: Boolean(data.plus_eligible),
+      sessionCount: Math.max(1, Number(data.session_count) || 1),
     };
   },
 
@@ -70,6 +72,23 @@ export const bookingService = {
     if (!row) throw new Error("Booking failed");
     track({ name: "book_session", params: { price: 0, with_plan: true } });
     return { sessionId: row.session_id, meetingUrl: row.meeting_url };
+  },
+
+  async bookCourse(input: { offeringId: string; slots: string[]; notes: string }): Promise<{ sessionIds: string[]; meetingUrl: string }> {
+    const { data, error } = await db().rpc("book_course", { _offering_id: input.offeringId, _slots: input.slots, _notes: input.notes });
+    if (error) {
+      if (error.code === "23P01" || /no longer available|overlap/i.test(error.message)) throw new SlotTakenError(error.message);
+      throw error;
+    }
+    const rows = (data ?? []) as { session_id: string }[];
+    if (!rows.length) throw new Error("Booking failed");
+    const { data: first } = await db().from("sessions").select("meeting_url").eq("id", rows[0].session_id).maybeSingle();
+    track({ name: "book_session", params: { price: 0, sessions: rows.length } });
+    return { sessionIds: rows.map((row) => row.session_id), meetingUrl: (first?.meeting_url as string | undefined) ?? "" };
+  },
+
+  async sendCourseEmail(sessionId: string) {
+    await db().functions.invoke("send-course-email", { body: { sessionId } }).catch(() => undefined);
   },
 
   // Best effort: the booking stands even if the email fails.

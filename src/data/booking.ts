@@ -17,9 +17,21 @@ export const bookingCopy = {
     nextMonth: "Next month",
     weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     next: "Continue",
+    // Courses (several sessions booked at once)
+    courseTitle: (n: number) => `Pick ${n} session times`,
+    courseSubtitle: (mentor: string, n: number) => `Book a ${n}-session course with ${mentor}.`,
+    courseHint: "Pick a time for every session. They can be on different days, all within the next 90 days.",
+    picked: (count: number, total: number) => `Your sessions: ${count} of ${total} picked`,
+    pickedNone: "Times you pick show up here.",
+    remove: (label: string) => `Remove ${label}`,
+    sessionsLength: (n: number, minutes: number) => `${n} sessions × ${minutes} min`,
   },
   confirm: {
     title: "Confirm your session",
+    courseTitle: "Confirm your course",
+    session: (i: number, n: number) => `Session ${i} of ${n}`,
+    courseBack: "Change times",
+    coursePrice: (n: number) => `Course price (${n} sessions)`,
     notesLabel: "What would you like to discuss? (optional)",
     notesPlaceholder: "A line or two helps the mentor prepare.",
     submit: "Confirm Booking",
@@ -45,6 +57,9 @@ export const bookingCopy = {
   },
   done: {
     title: "You’re booked",
+    courseTitle: "Your course is booked",
+    courseSubtitle: (mentor: string) => `We’ve emailed you and ${mentor} every session, with a calendar file.`,
+    courseJoin: "Meeting link (all sessions)",
     subtitle: (mentor: string) => `We’ve emailed you and ${mentor} the details.`,
     join: "Meeting link",
     copy: "Copy link",
@@ -57,6 +72,7 @@ export const bookingCopy = {
   rules: ["Booked times are final: sessions can’t be cancelled or rescheduled from your account.", "If something comes up, your mentor or the Mentorle team can move or cancel it."],
   errors: {
     taken: "That time was just taken. Please pick another.",
+    courseTaken: "One of those times was just taken. Please pick your times again.",
     generic: "Couldn’t book this session. Please try again.",
   },
   // The offering changed since the mentor page loaded (read again when the dialog opens).

@@ -107,11 +107,13 @@ function InviteCard({ invite, onBooked }: { invite: MyInvite; onBooked: () => vo
       <dl className="mt-5 flex flex-wrap gap-x-12 gap-y-4">
         <div>
           <dt className="text-[0.8125rem] tracking-[0.06em] text-muted">{mentorDetailCopy.durationLabel}</dt>
-          <dd className="mt-2 text-base text-ink">{mentorDetailCopy.minutes(offering.durationMinutes)}</dd>
+          <dd className="mt-2 text-base text-ink">
+            {offering.sessionCount > 1 ? mentorDetailCopy.programLength(offering.sessionCount, offering.durationMinutes) : mentorDetailCopy.minutes(offering.durationMinutes)}
+          </dd>
         </div>
         <div>
           <dt className="text-[0.8125rem] tracking-[0.06em] text-muted">{mentorDetailCopy.priceLabel}</dt>
-          <dd className="mt-2 text-base text-ink">{formatPrice(offering.price)}</dd>
+          <dd className="mt-2 text-base text-ink">{offering.sessionCount > 1 && offering.price > 0 ? mentorDetailCopy.programTotal(formatPrice(offering.price)) : formatPrice(offering.price)}</dd>
         </div>
       </dl>
       {booked && <p className="mt-5 text-sm text-ink-soft">{copy.bookedNote}</p>}
@@ -121,7 +123,7 @@ function InviteCard({ invite, onBooked }: { invite: MyInvite; onBooked: () => vo
           <BookButton
             mentor={{ userId: mentor.userId, fullName: mentor.fullName, slug: mentor.slug }}
             offering={offering}
-            label={booked ? copy.bookAgain : mentorDetailCopy.bookSession}
+            label={booked ? copy.bookAgain : offering.sessionCount > 1 ? mentorDetailCopy.bookProgram : mentorDetailCopy.bookSession}
             className={bookButton}
             onClosed={onBooked}
           />

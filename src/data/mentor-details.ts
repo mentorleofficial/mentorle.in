@@ -15,6 +15,7 @@ export type MentorOffering = {
   price: number; // INR, 0 = free
   hasOpenTimes: boolean; // any open slot in the next 90 days (mentor_open_slots)
   plusEligible: boolean; // a plan's free session can book it (mentorship_offerings.plus_eligible)
+  sessionCount: number; // 2+ = a course: every session booked (and paid for) at once; price is the course total
 };
 
 // Platform `experiences` item: start_date / end_date are "YYYY-MM"; no end_date = current role.
@@ -86,6 +87,16 @@ export const mentorDetailCopy = {
   breadcrumbParent: "Find a Mentor",
   aboutEyebrow: "About the mentor",
   aboutTitle: (firstName: string) => `About ${firstName}`,
+  // Featured programs: the mentor's courses (offerings with several sessions). No Figma (SPEC-VS-DESIGN, CO rows).
+  programsEyebrow: "Featured programs",
+  programsTitle: (firstName: string) => `Courses with\n${firstName}`,
+  programsIntro: "Several sessions with the same mentor, at times you pick. Choose a time for every session and book them in one go.",
+  programTag: (n: number) => `Course · ${n} sessions`,
+  programLength: (n: number, minutes: number) => `${n} × ${minutes} min`,
+  programTotal: (price: string) => `${price} for the course`,
+  programPerSession: "a session",
+  bookProgram: "Book the Course",
+  programUnavailable: "Not taking bookings yet",
   sessionsEyebrow: "Sessions",
   sessionsTitle: (firstName: string) => `Book time with\n${firstName}`,
   durationLabel: "Duration",

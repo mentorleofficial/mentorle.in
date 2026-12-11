@@ -54,6 +54,10 @@ function Status() {
       const { data } = await browserSupabase().from("sessions").select("title, scheduled_at").eq("id", result.session_id).maybeSingle();
       return data ? { ...result, title: data.title, detail: formatEventDateTime(data.scheduled_at) } : result;
     }
+    if (result.kind === "course" && result.session_id) {
+      const { data } = await browserSupabase().from("sessions").select("title, scheduled_at, series_total").eq("id", result.session_id).maybeSingle();
+      return data ? { ...result, title: data.title, detail: copy.course.detail(data.title, Number(data.series_total) || 1, formatEventDateTime(data.scheduled_at)) } : result;
+    }
     if (result.kind === "order" && result.order_id) {
       // "title" carries the fulfilment here: e-book orders can be downloaded at once.
       const { data } = await browserSupabase().from("orders").select("fulfilment").eq("id", result.order_id).maybeSingle();
@@ -138,7 +142,13 @@ function Status() {
       </AccountNotice>
     );
   if (outcome.needs_refund)
-    return (
+    return outcome.kind === "course" ? (
+      <AccountNotice title={copy.refund.courseTitle} body={copy.refund.courseBody(formatRupees(outcome.amount))}>
+        <Link href={back} className={buttonClasses("brand")}>
+          {copy.refund.courseCta}
+        </Link>
+      </AccountNotice>
+    ) : (
       <AccountNotice title={copy.refund.title} body={copy.refund.body(formatRupees(outcome.amount))}>
         <Link href={back} className={buttonClasses("brand")}>
           {copy.refund.cta}
@@ -166,6 +176,14 @@ function Status() {
         </Link>
         <Link href="/books" className={outlineButtonClasses()}>
           {copy.order.more}
+        </Link>
+      </AccountNotice>
+    );
+  if (outcome.kind === "course")
+    return (
+      <AccountNotice title={copy.course.title} body={`${outcome.detail ? `${outcome.detail} ` : ""}${copy.course.body} ${paid}.`}>
+        <Link href="/sessions" className={buttonClasses("brand")}>
+          {copy.course.cta}
         </Link>
       </AccountNotice>
     );

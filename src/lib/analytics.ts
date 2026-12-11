@@ -23,7 +23,7 @@ declare global {
 export type AnalyticsEvent =
   | { name: "sign_up"; params: { method: "email" | "event" } }
   | { name: "login"; params: { method: "email" } }
-  | { name: "book_session"; params: { mentor?: string; price: number; with_plan?: boolean } }
+  | { name: "book_session"; params: { mentor?: string; price: number; with_plan?: boolean; sessions?: number } }
   | { name: "event_register"; params: { event: string } }
   | { name: "purchase"; params: { transaction_id: string; value: number; currency: "INR"; item_category: string } }
   | { name: "generate_lead"; params: { lead_source: "contact_form" | "speaker_request"; enquiry?: string } };

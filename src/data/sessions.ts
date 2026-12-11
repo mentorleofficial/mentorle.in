@@ -21,6 +21,7 @@ export const sessionsCopy = {
   notesLabel: "Your note",
   movedFrom: (when: string) => `Moved from ${when}`,
   cancelledReason: (reason: string) => `Reason: ${reason}`,
+  courseSession: (index: number, total: number) => `Session ${index} of ${total}`,
   status: { booked: "Booked", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" } as Record<string, string>,
   // Registered event days (a multi-day event shows one card per day).
   event: {

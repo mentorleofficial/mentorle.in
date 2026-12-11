@@ -520,3 +520,17 @@ No Figma: built from My sessions and the mentor profile's session cards (DESIGN-
 | IN3 | Privacy on public pages | — | Invite-only offerings never show on mentor profiles, cards or prices. Only the invited mentee can open or book one: free bookings, plan bookings and paid checkout all check the invite in the database. | Built |
 | IN4 | What mentors see when inviting | User: partly hidden emails, plus enough to tell mentees with the same name apart. | The platform's invite search shows name, photo, a partly hidden email (`ra****@gmail.com`), college, location, headline and the month they joined. It never shows the full email or phone number. | Built |
 
+
+## 30. Courses and refunds — built 2026-12-10
+
+No Figma: the program card is built from the homepage's events carousel (DESIGN-SYSTEM, "Featured programs"); the picker extends the booking dialog.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| CO1 | Courses | Client: a mentor can sell several sessions as one course. User: at most 10 sessions, all within 90 days. | A mentor sets an offering's Sessions (1–10) on the platform. The price is the tier price for the length × the number of sessions; the mentor earns their tier payout for each session. | Built |
+| CO2 | Featured programs | User: feature courses on mentor pages like the homepage events carousel. | A "Featured programs" section on the mentor profile, before Sessions: one dark card per course (sessions, length, course total, price a session, Book the Course). One course shows as a single card, several as the carousel. Copy is placeholder (`src/data/mentor-details.ts`). | Needs review (no design) |
+| CO3 | Picking times | — | The booking dialog asks for a time for every session (any of the mentor's open times, on different days if wanted), lists the picks with remove buttons, and books them together: all or nothing. One meeting link for the whole course. | Needs review (no design) |
+| CO4 | Plans and discounts | User: no plan free sessions on courses; the member discount still applies. | Courses can't be booked with a plan's free session; members get their plan's discount on the course price. | Built |
+| CO5 | Emails and My sessions | — | One "You're booked: 4 sessions" email with every session, its link and a calendar file; the mentor gets one booking email. My sessions shows each session with a "Session 2 of 4" chip; the platform's bookings show the same. Reminders go before each session as usual. | Built |
+| CO6 | Cancelling | User: mentees can't cancel or reschedule. | The mentor or an admin can cancel or move single sessions of a course. A cancelled paid session puts its share of the price (price ÷ sessions) on the refund list. | Built |
+| CO7 | Refunds | User: refunds are cash back, approved by hand from the admin's list. | New Admin → Refunds ("Refunds to approve"): cancelled paid sessions, paid registrations for cancelled events and payments whose booking couldn't be made. The admin refunds through Cashfree, records a refund made another way (with a reference), or declines with a reason. The mentee gets a notification either way; nothing is refunded without the admin. | Built |

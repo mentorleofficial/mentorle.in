@@ -24,8 +24,17 @@ export const paymentCopy = {
     title: "We couldn’t book that time",
     body: (amount: string) => `Someone else booked it while you were paying. Your ${amount} will be refunded, and the Mentorle team has been told.`,
     cta: "Pick another time",
+    courseTitle: "We couldn’t book your course",
+    courseBody: (amount: string) => `One of the times was booked by someone else while you were paying, so none of the sessions were booked. Your ${amount} will be refunded, and the Mentorle team has been told.`,
+    courseCta: "Pick your times again",
   },
   session: { title: "You’re booked", body: "We’ve emailed you and your mentor the details and the meeting link.", cta: "Go to My sessions" },
+  course: {
+    title: "Your course is booked",
+    detail: (title: string, n: number, first: string) => `${title}: ${n} sessions, starting ${first}.`,
+    body: "We’ve emailed you every session with the meeting link and a calendar file.",
+    cta: "Go to My sessions",
+  },
   event: { title: "You’re registered", body: "We’ll send you the details before the event.", cta: "Back to the event" },
   membership: { title: (plan: string) => `Welcome to ${plan}`, body: (until: string) => `Your pass is active until ${until}.`, cta: "Find a mentor", account: "See your plan" },
   order: {

@@ -20,7 +20,8 @@ import { discounted, useMyPlan } from "@/lib/payments/membership";
 import { prefetchFor } from "@/lib/routes";
 
 // Booking overlay over a mentor profile, in the auth dialogs' style: pick a day and time (open slots from the
-// server, IST), confirm with an optional note, then the meeting link and a calendar link. Signed-out visitors and
+// server, IST), confirm with an optional note, then the meeting link and a calendar link. A course (sessionCount
+// 2+) picks one time per session, books them all at once (free: book_course; paid: one checkout) and lists them. Signed-out visitors and
 // unfinished profiles are sent through signup / onboarding and brought back to the chosen time (?book=&at=).
 
 const NOTES_MAX = 1000;
@@ -30,7 +31,7 @@ type Mentor = { userId: string; fullName: string; slug: string };
 export type BookingDialogProps = {
   mentor: Mentor;
   offering: MentorOffering;
-  initialStartsAt?: string | null; // resume at this time after signing up
+  initialStartsAt?: string | null; // resume at this time after signing up (a course: its times, comma-separated)
   onClose: () => void;
 };
 
@@ -71,7 +72,10 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
   const [loadError, setLoadError] = useState(false);
   const [day, setDay] = useState<string | null>(null);
   const [month, setMonth] = useState<string | null>(null);
-  const [startsAt, setStartsAt] = useState<string | null>(null);
+  // The chosen time, or a course's chosen times (sorted).
+  const [picked, setPicked] = useState<string[]>([]);
+  const startsAt = picked[0] ?? null;
+  const setStartsAt = (slot: string | null) => setPicked(slot ? [slot] : []);
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -85,6 +89,8 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
   const [gone, setGone] = useState(false);
   const offering = live ?? shownOffering;
   const priceChanged = !!live && live.price !== shownOffering.price;
+  const need = Math.max(1, offering.sessionCount ?? 1);
+  const isCourse = need > 1;
 
   const load = useCallback(async () => {
     setLoadError(false);
@@ -139,18 +145,19 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
   useEffect(() => {
     if (resumed.current || !slots || !initialStartsAt) return;
     resumed.current = true;
-    const match = slots.find((slot) => Date.parse(slot) === Date.parse(initialStartsAt));
+    const wanted = initialStartsAt.split(",").filter(Boolean);
+    const matches = wanted.map((time) => slots.find((slot) => Date.parse(slot) === Date.parse(time))).filter((slot): slot is string => !!slot);
     queueMicrotask(() => {
-      if (!match) return setError(copy.errors.taken);
-      setDay(istDayKey(match));
-      setMonth(monthKey(istDayKey(match)));
-      setStartsAt(match);
+      if (!matches.length || matches.length !== wanted.length || matches.length !== need) return setError(isCourse ? copy.errors.courseTaken : copy.errors.taken);
+      setDay(istDayKey(matches[0]));
+      setMonth(monthKey(istDayKey(matches[0])));
+      setPicked([...matches].sort());
       setStep("confirm");
     });
-  }, [slots, initialStartsAt]);
+  }, [slots, initialStartsAt, need, isCourse]);
 
   // Where signup / onboarding send people back to: this profile, reopening this dialog at this time.
-  const here = startsAt ? `/mentors/${mentor.slug}?book=${offering.id}&at=${encodeURIComponent(startsAt)}` : `/mentors/${mentor.slug}`;
+  const here = picked.length ? `/mentors/${mentor.slug}?book=${offering.id}&at=${encodeURIComponent(picked.join(","))}` : `/mentors/${mentor.slug}`;
   const goTo = (path: string) => {
     onClose();
     router.push(`${path}?redirect=${encodeURIComponent(here)}`);
@@ -170,12 +177,12 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
     setSubmitting(true);
     setError("");
     try {
-      await startCheckout({ kind: "session", offeringId: offering.id, startsAt, notes });
+      await startCheckout(isCourse ? { kind: "course", offeringId: offering.id, slots: picked, notes } : { kind: "session", offeringId: offering.id, startsAt, notes });
       // Cashfree takes over the page; the status page confirms the booking.
     } catch (caught) {
       setSubmitting(false);
       if (caught instanceof CheckoutError && caught.code === "23P01") {
-        setError(copy.errors.taken);
+        setError(isCourse ? copy.errors.courseTaken : copy.errors.taken);
         setStartsAt(null);
         setStep("pick");
         void load();
@@ -190,6 +197,26 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
     if (paid && !useFree) return pay();
     setSubmitting(true);
     setError("");
+    if (isCourse) {
+      try {
+        const result = await bookingService.bookCourse({ offeringId: offering.id, slots: picked, notes });
+        void bookingService.sendCourseEmail(result.sessionIds[0]);
+        setBooked({ meetingUrl: result.meetingUrl });
+        setStep("done");
+      } catch (caught) {
+        if (caught instanceof SlotTakenError) {
+          setError(copy.errors.courseTaken);
+          setPicked([]);
+          setStep("pick");
+          void load();
+        } else {
+          setError(caught instanceof Error && caught.message ? caught.message : copy.errors.generic);
+        }
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     try {
       const result = paid
         ? await bookingService.bookFree({ offeringId: offering.id, startsAt, notes })
@@ -217,16 +244,35 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
         <dt className="text-sm text-ink-soft">{offering.title}</dt>
         <dd className="mt-1 text-base text-ink">with {mentor.fullName}</dd>
       </div>
-      <div>
-        <dt className="text-sm text-ink-soft">Date</dt>
-        <dd className="mt-1 text-base text-ink">{formatEventDay(startsAt)}</dd>
-      </div>
-      <div>
-        <dt className="text-sm text-ink-soft">Time</dt>
-        <dd className="mt-1 text-base text-ink">
-          {formatClock(startsAt)} IST · {offering.durationMinutes} min{paid ? "" : ` · ${formatPrice(offering.price)}`}
-        </dd>
-      </div>
+      {isCourse ? (
+        <ol className="grid gap-2 sm:col-span-2">
+          {picked.map((slot, index) => (
+            <li key={slot} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-line pt-2 first:border-t-0 first:pt-0">
+              <span className="text-sm text-ink-soft">{copy.confirm.session(index + 1, need)}</span>
+              <span className="text-base text-ink">
+                {formatEventDay(slot)} · {formatClock(slot)} IST
+              </span>
+            </li>
+          ))}
+          <li className="text-sm text-ink-soft">
+            {copy.pick.sessionsLength(need, offering.durationMinutes)}
+            {paid ? "" : ` · ${formatPrice(offering.price)}`}
+          </li>
+        </ol>
+      ) : (
+        <>
+          <div>
+            <dt className="text-sm text-ink-soft">Date</dt>
+            <dd className="mt-1 text-base text-ink">{formatEventDay(startsAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-ink-soft">Time</dt>
+            <dd className="mt-1 text-base text-ink">
+              {formatClock(startsAt)} IST · {offering.durationMinutes} min{paid ? "" : ` · ${formatPrice(offering.price)}`}
+            </dd>
+          </div>
+        </>
+      )}
       {paid && (
         <div className="border-t border-line pt-4 sm:col-span-2">
           {useFree ? (
@@ -237,7 +283,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
           ) : (
             <dl className="grid gap-1.5 text-sm">
               <div className="flex justify-between gap-4 text-ink-soft">
-                <dt>{copy.confirm.price}</dt>
+                <dt>{isCourse ? copy.confirm.coursePrice(need) : copy.confirm.price}</dt>
                 <dd className={memberPercent ? "line-through" : ""}>{formatPrice(offering.price)}</dd>
               </div>
               {memberPercent > 0 && (
@@ -297,13 +343,15 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
             </svg>
           </span>
           <h2 id={titleId} className="text-[1.75rem] leading-tight font-medium text-ink md:text-[2rem]">
-            {copy.done.title}
+            {isCourse ? copy.done.courseTitle : copy.done.title}
           </h2>
-          <p className="mx-auto mt-3 max-w-[26rem] text-base leading-snug text-ink">{copy.done.subtitle(mentor.fullName)}</p>
+          <p className="mx-auto mt-3 max-w-[26rem] text-base leading-snug text-ink">
+            {isCourse ? copy.done.courseSubtitle(mentor.fullName) : copy.done.subtitle(mentor.fullName)}
+          </p>
           <div className="mt-8 space-y-4 text-left">
             {summary}
             <div className="border border-line p-5">
-              <p className="text-sm text-ink-soft">{copy.done.join}</p>
+              <p className="text-sm text-ink-soft">{isCourse ? copy.done.courseJoin : copy.done.join}</p>
               <p className="mt-1 text-base break-all text-ink">
                 <a href={booked.meetingUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
                   {booked.meetingUrl}
@@ -319,6 +367,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                 >
                   {copied ? copy.done.copied : copy.done.copy}
                 </button>
+                {!isCourse && (
                 <a
                   href={googleCalendarUrl(`${offering.title} with ${mentor.fullName}`, startsAt, offering.durationMinutes, booked.meetingUrl)}
                   target="_blank"
@@ -330,6 +379,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                     ↗
                   </span>
                 </a>
+                )}
               </div>
             </div>
           </div>
@@ -349,7 +399,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
       return (
         <div className="text-center">
           <h2 id={titleId} className="text-[1.75rem] leading-tight font-medium text-ink md:text-[2rem]">
-            {copy.confirm.title}
+            {isCourse ? copy.confirm.courseTitle : copy.confirm.title}
           </h2>
           <div className="mt-8 space-y-4 text-left">
             {priceNote}
@@ -443,7 +493,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
               }}
               className="text-sm text-ink underline-offset-4 hover:underline focus-visible:underline"
             >
-              {copy.confirm.back}
+              {isCourse ? copy.confirm.courseBack : copy.confirm.back}
             </button>
           </div>
         </div>
@@ -455,14 +505,15 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
       <div>
         <div className="text-center">
           <h2 id={titleId} className="text-[1.75rem] leading-tight font-medium text-ink md:text-[2rem]">
-            {copy.pick.title}
+            {isCourse ? copy.pick.courseTitle(need) : copy.pick.title}
           </h2>
           <p className="mx-auto mt-3 max-w-[28rem] text-base leading-snug text-ink">
-            {copy.pick.subtitle(mentor.fullName)}{" "}
+            {isCourse ? copy.pick.courseSubtitle(mentor.fullName, need) : copy.pick.subtitle(mentor.fullName)}{" "}
             <span className="text-ink-soft">
-              {offering.title} · {offering.durationMinutes} min · {formatPrice(offering.price)}
+              {offering.title} · {isCourse ? copy.pick.sessionsLength(need, offering.durationMinutes) : `${offering.durationMinutes} min`} · {formatPrice(offering.price)}
             </span>
           </p>
+          {isCourse && <p className="mx-auto mt-2 max-w-[28rem] text-sm text-ink-soft">{copy.pick.courseHint}</p>}
         </div>
         <div className="mt-6 space-y-3">
           {priceNote}
@@ -518,6 +569,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                   if (!key) return <span key={`pad-${index}`} />;
                   const open = byDay.has(key);
                   const selected = key === day;
+                  const hasPick = isCourse && picked.some((slot) => istDayKey(slot) === key);
                   return (
                     <button
                       key={key}
@@ -527,10 +579,10 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                       aria-label={`${formatEventDay(`${key}T12:00:00+05:30`)}${open ? "" : " (no open times)"}`}
                       onClick={() => {
                         setDay(key);
-                        setStartsAt(null);
+                        if (!isCourse) setStartsAt(null);
                         setError("");
                       }}
-                      className={`flex h-10 items-center justify-center text-sm transition-colors ${
+                      className={`relative flex h-10 items-center justify-center text-sm transition-colors ${
                         selected
                           ? "bg-ink font-medium text-white"
                           : open
@@ -539,6 +591,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                       }`}
                     >
                       {Number(key.slice(8))}
+                      {hasPick && <span className={`absolute bottom-1 size-1 ${selected ? "bg-white" : "bg-brand"}`} aria-hidden />}
                     </button>
                   );
                 })}
@@ -551,20 +604,30 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                 <>
                   <p className="text-sm text-ink-soft">{copy.pick.times(formatEventDay(`${day}T12:00:00+05:30`))}</p>
                   <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-1">
-                    {times.map((slot) => (
-                      <button
-                        key={slot}
-                        type="button"
-                        aria-pressed={slot === startsAt}
-                        onClick={() => {
-                          setStartsAt(slot);
-                          setError("");
-                        }}
-                        className={`h-[2.3125rem] border text-sm transition-colors ${slot === startsAt ? "border-ink bg-ink text-white" : "border-[#dadada] text-ink hover:border-ink"}`}
-                      >
-                        {formatClock(slot)}
-                      </button>
-                    ))}
+                    {times.map((slot) => {
+                      const chosen = picked.includes(slot);
+                      // A course can't have two sessions that overlap, or more times than sessions.
+                      const blocked =
+                        isCourse &&
+                        !chosen &&
+                        (picked.length >= need || picked.some((other) => Math.abs(Date.parse(other) - Date.parse(slot)) < offering.durationMinutes * 60_000));
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          aria-pressed={chosen}
+                          disabled={blocked}
+                          onClick={() => {
+                            setError("");
+                            if (!isCourse) return setStartsAt(slot);
+                            setPicked((current) => (current.includes(slot) ? current.filter((s) => s !== slot) : [...current, slot].sort()));
+                          }}
+                          className={`h-[2.3125rem] border text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${chosen ? "border-ink bg-ink text-white" : "border-[#dadada] text-ink hover:border-ink disabled:hover:border-[#dadada]"}`}
+                        >
+                          {formatClock(slot)}
+                        </button>
+                      );
+                    })}
                   </div>
                 </>
               ) : (
@@ -574,9 +637,43 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
           </div>
         )}
 
+        {isCourse && slots && slots.length > 0 && (
+          <div className="mt-6 border-t border-line pt-4">
+            <p className="text-sm font-medium text-ink" aria-live="polite">
+              {copy.pick.picked(picked.length, need)}
+            </p>
+            {picked.length ? (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {picked.map((slot, index) => {
+                  const label = `${copy.confirm.session(index + 1, need)}: ${formatEventDay(slot)}, ${formatClock(slot)}`;
+                  return (
+                    <li key={slot} className="inline-flex h-[2.3125rem] items-center gap-2 border border-ink/25 pr-1 pl-3 text-sm text-ink">
+                      <span>
+                        {formatEventDay(slot)} · {formatClock(slot)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={copy.pick.remove(label)}
+                        onClick={() => setPicked((current) => current.filter((s) => s !== slot))}
+                        className="flex size-7 items-center justify-center text-ink-soft transition-colors hover:text-ink"
+                      >
+                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-3" aria-hidden>
+                          <path d="M3 3l6 6M9 3l-6 6" />
+                        </svg>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm text-ink-soft">{copy.pick.pickedNone}</p>
+            )}
+          </div>
+        )}
+
         <StickyActions className="mt-6 [@media(max-height:1000px)]:mt-4">
           <div className="mx-auto max-w-[20.625rem]">
-            <SubmitButton type="button" loading={false} loadingLabel="" disabled={!startsAt} onClick={() => setStep("confirm")}>
+            <SubmitButton type="button" loading={false} loadingLabel="" disabled={picked.length !== need} onClick={() => setStep("confirm")}>
               {copy.pick.next}
             </SubmitButton>
           </div>
