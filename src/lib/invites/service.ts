@@ -1,0 +1,86 @@
+"use client";
+
+import type { MentorOffering } from "@/data/mentor-details";
+import { browserSupabase } from "@/lib/supabase/browser";
+
+// Invite-only offerings (platform migration 20261210130000_offering_invites). A mentor invites mentees from the
+// platform; the invited mentee gets a notification (type offering_invite) and an email linking to /invites.
+// Invite-only offerings never appear on public mentor profiles; only the invited mentee can read and book them
+// (the database checks the invite on booking, free or paid).
+
+export type MyInvite = {
+  id: string;
+  status: "invited" | "booked";
+  invitedAt: string;
+  offering: MentorOffering;
+  mentor: { userId: string; fullName: string; avatarUrl: string | null; slug: string; role: string | null };
+};
+
+type Row = {
+  invite_id: string;
+  status: "invited" | "booked";
+  invited_at: string;
+  offering_id: string;
+  title: string | null;
+  description: string | null;
+  duration_minutes: number;
+  price: number | string | null;
+  is_free: boolean;
+  plus_eligible: boolean;
+  mentor_id: string;
+  mentor_name: string | null;
+  mentor_avatar_url: string | null;
+  mentor_slug: string;
+  mentor_role: string | null;
+};
+
+const BOOKING_WINDOW_DAYS = 90;
+
+async function hasOpenTimes(offeringId: string) {
+  const { data, error } = await browserSupabase().rpc("mentor_open_slots", { _offering_id: offeringId, _days: BOOKING_WINDOW_DAYS });
+  if (error) return true; // let the booking dialog explain instead of hiding the button
+  return (data ?? []).length > 0;
+}
+
+export async function listMyInvites(): Promise<MyInvite[]> {
+  const { data, error } = await browserSupabase().rpc("my_offering_invites");
+  if (error) throw error;
+  const rows = (data ?? []) as Row[];
+  return Promise.all(
+    rows.map(async (row) => ({
+      id: row.invite_id,
+      status: row.status,
+      invitedAt: row.invited_at,
+      offering: {
+        id: row.offering_id,
+        title: row.title?.trim() || "Mentorship session",
+        description: row.description?.trim() ?? "",
+        durationMinutes: row.duration_minutes,
+        price: row.is_free ? 0 : Number(row.price) || 0,
+        hasOpenTimes: await hasOpenTimes(row.offering_id),
+        plusEligible: Boolean(row.plus_eligible),
+      },
+      mentor: {
+        userId: row.mentor_id,
+        fullName: row.mentor_name?.trim() || "Your mentor",
+        avatarUrl: row.mentor_avatar_url,
+        slug: row.mentor_slug,
+        role: row.mentor_role?.trim() || null,
+      },
+    })),
+  );
+}
+
+// How many invitations the mentee has, booked or not (the account menu's link shows only when there are any).
+export async function countMyInvites(): Promise<number> {
+  const { data, error } = await browserSupabase().rpc("my_offering_invites");
+  if (error) throw error;
+  return (data ?? []).length;
+}
+
+// How many invitations are still waiting to be booked (the My sessions banner).
+export async function countOpenInvites(): Promise<number> {
+  const { data, error } = await browserSupabase().rpc("my_offering_invites");
+  if (error) return 0;
+  return ((data ?? []) as Row[]).filter((row) => row.status === "invited").length;
+}

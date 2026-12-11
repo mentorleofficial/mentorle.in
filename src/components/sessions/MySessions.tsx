@@ -8,10 +8,12 @@ import { RateSessionDialog } from "@/components/sessions/RateSessionDialog";
 import { EventDayCard } from "@/components/sessions/EventDayCard";
 import { SessionCard } from "@/components/sessions/SessionCard";
 import { buttonClasses } from "@/components/ui/ButtonLink";
+import { invitesCopy } from "@/data/invites";
 import { sessionsCopy as copy } from "@/data/sessions";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { istDayKey } from "@/lib/dates";
 import { listMyEventDays } from "@/lib/events/myEvents";
+import { countOpenInvites } from "@/lib/invites/service";
 import type { MyEventDay } from "@/lib/events/myEvents";
 import { actionItemsService } from "@/lib/sessions/actionItems";
 import type { ActionItem } from "@/lib/sessions/actionItems";
@@ -63,7 +65,7 @@ export function MySessions() {
   );
 }
 
-type Data = { sessions: MySession[]; items: ActionItem[]; filesAllowed: Map<string, boolean>; eventDays: MyEventDay[] };
+type Data = { sessions: MySession[]; items: ActionItem[]; filesAllowed: Map<string, boolean>; eventDays: MyEventDay[]; openInvites: number };
 
 // Upcoming sessions and registered event days in one list, soonest first.
 type UpcomingEntry = { kind: "session"; startsAt: string; session: MySession } | { kind: "event"; startsAt: string; day: MyEventDay };
@@ -79,14 +81,15 @@ function SessionList() {
   const load = useCallback(async () => {
     if (!user) return;
     try {
-      const [sessions, items, eventDays] = await Promise.all([
+      const [sessions, items, eventDays, openInvites] = await Promise.all([
         sessionsService.listMine(user.id),
         actionItemsService.listMine(user.id),
         // Event days are extra: if they can't load, the sessions still show.
         listMyEventDays(user.id).catch(() => [] as MyEventDay[]),
+        countOpenInvites(),
       ]);
       const filesAllowed = await actionItemsService.filesAllowed([...new Set(items.map((item) => item.mentorId))]);
-      setData({ sessions, items, filesAllowed, eventDays });
+      setData({ sessions, items, filesAllowed, eventDays, openInvites });
       const pending = takePendingRating();
       const toRate = pending ? sessions.find((session) => session.id === pending) : undefined;
       if (toRate) {
@@ -135,7 +138,7 @@ function SessionList() {
     );
   if (!data || !user) return <AccountLoading label={copy.loading} />;
 
-  const { sessions, items, filesAllowed, eventDays } = data;
+  const { sessions, items, filesAllowed, eventDays, openInvites } = data;
   const { upcoming, past } = splitSessions(sessions, now);
   const upcomingEntries: UpcomingEntry[] = [
     ...upcoming.map((session) => ({ kind: "session" as const, startsAt: session.startsAt, session })),
@@ -156,6 +159,14 @@ function SessionList() {
 
   return (
     <div className="animate-[auth-step-in_300ms_ease-out] motion-reduce:animate-none">
+      {openInvites > 0 && (
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border border-ink bg-white px-5 py-4 md:px-7">
+          <p className="text-base text-ink">{invitesCopy.banner.text(openInvites)}</p>
+          <Link href="/invites" prefetch={prefetchFor("/invites")} className={buttonClasses("brand")}>
+            {invitesCopy.banner.cta}
+          </Link>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div role="tablist" aria-label={copy.title} className="flex flex-wrap gap-3">
           {(["upcoming", "past", "tasks"] as const).map((key) => (

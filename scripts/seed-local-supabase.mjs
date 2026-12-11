@@ -127,6 +127,14 @@ const mentors = [
         duration_minutes: 30,
         category: "Career Guidance",
       },
+      {
+        // Invite only: hidden from her profile; the test mentee is invited below (see /invites).
+        title: "Brand Strategy Deep Dive",
+        description: "A private hour on your brand strategy, for mentees Neeru has invited.",
+        duration_minutes: 60,
+        category: "General Mentorship",
+        visibility: "invite_only",
+      },
     ],
   },
   {
@@ -197,7 +205,7 @@ for (const [i, mentor] of mentors.entries()) {
   if (mentor.offerings.length) {
     await api("/rest/v1/mentorship_offerings", {
       method: "POST",
-      body: mentor.offerings.map((offering) => ({ is_free: false, ...offering, mentor_id: userId, status: "active" })),
+      body: mentor.offerings.map((offering) => ({ is_free: false, visibility: "public", ...offering, mentor_id: userId, status: "active" })),
     });
   }
   mentorIds[mentor.slug] = userId;
@@ -234,6 +242,17 @@ for (const [slug, rows] of Object.entries(weeklyHours)) {
   await api("/rest/v1/mentor_availability", { method: "POST", body: rows.map((row) => ({ ...row, mentor_id: mentorId, is_recurring: true })) });
 }
 console.log(`hours    ${Object.keys(weeklyHours).join(", ")}`);
+
+// The test mentee is invited to every invite-only offering (normally sent from the platform's Offerings page).
+const inviteOnly = await api("/rest/v1/mentorship_offerings?visibility=eq.invite_only&select=id,mentor_id");
+if (inviteOnly.length) {
+  await upsert(
+    "offering_invites",
+    inviteOnly.map((offering) => ({ offering_id: offering.id, mentee_id: menteeId, invited_by: offering.mentor_id, status: "invited" })),
+    "offering_id,mentee_id",
+  );
+  console.log(`invites  ${inviteOnly.length} for mentee@mentorle.local`);
+}
 
 const events = [
   {

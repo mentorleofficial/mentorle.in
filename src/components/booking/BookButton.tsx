@@ -11,11 +11,12 @@ type BookButtonProps = {
   offering: MentorOffering;
   label: string;
   className: string;
+  onClosed?: () => void; // after the dialog closes (booked or not), e.g. to refresh a list
 };
 
 // "Book a Session" on a session card: opens the booking dialog. ?book=<offering>&at=<time> (set when signup or
 // onboarding sends someone back here) reopens it at that time. Mentors without open times get a note instead.
-export function BookButton({ mentor, offering, label, className }: BookButtonProps) {
+export function BookButton({ mentor, offering, label, className, onClosed }: BookButtonProps) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -27,6 +28,7 @@ export function BookButton({ mentor, offering, label, className }: BookButtonPro
     setOpen(false);
     // Drop ?book=&at= so a refresh doesn't reopen the dialog.
     if (resume !== null) router.replace(pathname, { scroll: false });
+    onClosed?.();
   };
 
   if (!offering.hasOpenTimes) {

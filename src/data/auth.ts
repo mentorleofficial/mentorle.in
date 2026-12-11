@@ -191,6 +191,7 @@ export const accountMenu = {
   completeProfile: { label: "Complete your profile", href: "/onboarding" },
   findMentor: { label: "Find a mentor", href: "/mentors" },
   sessions: { label: "My sessions", href: "/sessions" },
+  invites: { label: "Invitations", href: "/invites" }, // only for mentees with an invitation
   orders: { label: "My orders", href: "/orders" },
   account: { label: "Account", href: "/account" },
   logout: "Log out",

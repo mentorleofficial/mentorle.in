@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { accountMenu } from "@/data/auth";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { initialsOf } from "@/lib/initials";
+import { useHasInvites } from "@/lib/invites/useHasInvites";
 import { prefetchFor } from "@/lib/routes";
 
 export function Avatar({ name, url, className = "size-[2.3125rem] text-sm" }: { name: string; url: string | null; className?: string }) {
@@ -25,6 +26,7 @@ const menuItemClasses = "block w-full px-4 py-2.5 text-left text-sm text-ink tra
 export function AccountMenu() {
   const { user, onboarded, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  useHasInvites(); // loads it before the menu opens, so the list doesn't jump
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -72,7 +74,14 @@ export function AccountMenu() {
 }
 
 export function AccountLinks({ onboarded, onNavigate, onSignOut, itemClassName }: { onboarded: boolean; onNavigate: () => void; onSignOut: () => void; itemClassName: string }) {
-  const links = [onboarded ? accountMenu.findMentor : accountMenu.completeProfile, accountMenu.sessions, accountMenu.orders, accountMenu.account];
+  const hasInvites = useHasInvites();
+  const links = [
+    onboarded ? accountMenu.findMentor : accountMenu.completeProfile,
+    accountMenu.sessions,
+    ...(hasInvites ? [accountMenu.invites] : []),
+    accountMenu.orders,
+    accountMenu.account,
+  ];
   return (
     <ul>
       {links.map((link) => (

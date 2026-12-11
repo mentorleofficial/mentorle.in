@@ -508,3 +508,15 @@ No Figma: built from the event detail and My sessions patterns (DESIGN-SYSTEM, "
 | MD3 | Range events | An event entered as one range over several dates (e.g. 10 AM 12 Dec → 5 PM 14 Dec). | Treated as one session a day (10 AM – 5 PM each day) when the end time is after the start time; otherwise one continuous event. The platform's event form explains this. | Needs review |
 | MD4 | Emails | — | New: a "You're registered" email listing every day with its link and a calendar file (all days), and a reminder 30 minutes before each day. | Built |
 | MD5 | My sessions | — | Registered event days appear in Upcoming, one card per day ("Event · Day 2 of 3"). | Needs review (no design) |
+
+## 29. Invite-only offerings — built 2026-12-10
+
+No Figma: built from My sessions and the mentor profile's session cards (DESIGN-SYSTEM, "Invitation card").
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| IN1 | Invitations page | Client: mentors can make an offering invite only and invite any mentee; the mentee gets an email and a notification. | `/invites` (signed in, noindex): one card per invitation with the offering, the mentor, length, price, Book a Session (the usual booking dialog) and View mentor. Booked invitations stay listed as Booked with "Book again". The copy is placeholder (`src/data/invites.ts`). | Needs review (no design) |
+| IN2 | Finding the page | — | The invitation email and the bell's "You're invited" notification open `/invites`; My sessions shows a banner while an invitation hasn't been booked. The account menu shows an "Invitations" link only to mentees who have an invitation (invite-only sessions are rare, so no one sees an empty page in the menu). | Needs review |
+| IN3 | Privacy on public pages | — | Invite-only offerings never show on mentor profiles, cards or prices. Only the invited mentee can open or book one: free bookings, plan bookings and paid checkout all check the invite in the database. | Built |
+| IN4 | What mentors see when inviting | User: partly hidden emails, plus enough to tell mentees with the same name apart. | The platform's invite search shows name, photo, a partly hidden email (`ra****@gmail.com`), college, location, headline and the month they joined. It never shows the full email or phone number. | Built |
+
