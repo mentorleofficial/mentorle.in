@@ -31,22 +31,33 @@ export type LiveOffering = {
 // A group's date (platform migration 20261212120000_group_series), as the invited mentee sees it.
 export type GroupDate = { startsAt: string; status: "scheduled" | "cancelled"; joined: boolean; myClash: boolean };
 
+type OfferingRow = {
+  title: string;
+  description: string | null;
+  duration_minutes: number;
+  price: number | string | null;
+  plus_eligible: boolean | null;
+  session_count?: number | null;
+  schedule_mode?: string | null;
+};
+
 export const bookingService = {
   // The offering straight from the database (public read of active offerings). The mentor page is cached for a
   // little while, so the price it shows may be a few minutes old; checkout always charges this one. null: no longer
   // offered (paused or deleted).
   async offering(offeringId: string): Promise<LiveOffering | null> {
-    const { data, error } = await db()
-      .from("mentorship_offerings")
-      .select("id, title, description, duration_minutes, price, plus_eligible, session_count, schedule_mode")
-      .eq("id", offeringId)
-      .eq("status", "active")
-      .maybeSingle();
+    const base = "id, title, description, duration_minutes, price, plus_eligible";
+    const read = (columns: string) =>
+      db().from("mentorship_offerings").select(columns).eq("id", offeringId).eq("status", "active").maybeSingle<OfferingRow>();
+    let { data, error } = await read(`${base}, session_count, schedule_mode`);
+    // A database without the course and group columns yet (platform migrations 20261211120000 / 20261212120000 not
+    // applied): every offering is a single session, as before.
+    if (error && /session_count|schedule_mode/.test(error.message)) ({ data, error } = await read(base));
     if (error) throw error;
     if (!data) return null;
     return {
-      title: data.title as string,
-      description: (data.description as string | null)?.trim() ?? "",
+      title: data.title,
+      description: data.description?.trim() ?? "",
       durationMinutes: Number(data.duration_minutes),
       price: Number(data.price) || 0,
       plusEligible: Boolean(data.plus_eligible),
