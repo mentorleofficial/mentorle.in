@@ -18,7 +18,18 @@ const db = () => browserSupabase();
 
 export class SlotTakenError extends Error {}
 
-export type LiveOffering = { title: string; description: string; durationMinutes: number; price: number; plusEligible: boolean; sessionCount: number };
+export type LiveOffering = {
+  title: string;
+  description: string;
+  durationMinutes: number;
+  price: number;
+  plusEligible: boolean;
+  sessionCount: number;
+  scheduleMode: "mentee_picks" | "fixed";
+};
+
+// A group's date (platform migration 20261212120000_group_series), as the invited mentee sees it.
+export type GroupDate = { startsAt: string; status: "scheduled" | "cancelled"; joined: boolean; myClash: boolean };
 
 export const bookingService = {
   // The offering straight from the database (public read of active offerings). The mentor page is cached for a
@@ -27,7 +38,7 @@ export const bookingService = {
   async offering(offeringId: string): Promise<LiveOffering | null> {
     const { data, error } = await db()
       .from("mentorship_offerings")
-      .select("id, title, description, duration_minutes, price, plus_eligible, session_count")
+      .select("id, title, description, duration_minutes, price, plus_eligible, session_count, schedule_mode")
       .eq("id", offeringId)
       .eq("status", "active")
       .maybeSingle();
@@ -40,6 +51,7 @@ export const bookingService = {
       price: Number(data.price) || 0,
       plusEligible: Boolean(data.plus_eligible),
       sessionCount: Math.max(1, Number(data.session_count) || 1),
+      scheduleMode: data.schedule_mode === "fixed" ? "fixed" : "mentee_picks",
     };
   },
 
@@ -82,6 +94,32 @@ export const bookingService = {
     }
     const rows = (data ?? []) as { session_id: string }[];
     if (!rows.length) throw new Error("Booking failed");
+    const { data: first } = await db().from("sessions").select("meeting_url").eq("id", rows[0].session_id).maybeSingle();
+    track({ name: "book_session", params: { price: 0, sessions: rows.length } });
+    return { sessionIds: rows.map((row) => row.session_id), meetingUrl: (first?.meeting_url as string | undefined) ?? "" };
+  },
+
+  // A group's dates for the invited mentee (with whether they have another session at that time).
+  async groupDates(offeringId: string): Promise<GroupDate[]> {
+    const { data, error } = await db().rpc("group_schedule", { _offering_id: offeringId });
+    if (error) throw error;
+    return ((data ?? []) as { starts_at: string; status: "scheduled" | "cancelled"; joined: boolean; my_clash: boolean }[]).map((row) => ({
+      startsAt: row.starts_at,
+      status: row.status,
+      joined: row.joined,
+      myClash: row.my_clash,
+    }));
+  },
+
+  // A free group: the mentee joins every upcoming date.
+  async joinGroup(input: { offeringId: string; notes: string }): Promise<{ sessionIds: string[]; meetingUrl: string }> {
+    const { data, error } = await db().rpc("join_group", { _offering_id: input.offeringId, _notes: input.notes });
+    if (error) {
+      if (error.code === "23P01" || /overlap/i.test(error.message)) throw new SlotTakenError(error.message);
+      throw error;
+    }
+    const rows = (data ?? []) as { session_id: string }[];
+    if (!rows.length) throw new Error("Joining failed");
     const { data: first } = await db().from("sessions").select("meeting_url").eq("id", rows[0].session_id).maybeSingle();
     track({ name: "book_session", params: { price: 0, sessions: rows.length } });
     return { sessionIds: rows.map((row) => row.session_id), meetingUrl: (first?.meeting_url as string | undefined) ?? "" };

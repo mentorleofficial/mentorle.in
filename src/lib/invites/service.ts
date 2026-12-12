@@ -13,6 +13,8 @@ export type MyInvite = {
   status: "invited" | "booked";
   invitedAt: string;
   offering: MentorOffering;
+  // A group (fixed dates): when its next session is (null: none left).
+  nextDate: string | null;
   mentor: { userId: string; fullName: string; avatarUrl: string | null; slug: string; role: string | null };
 };
 
@@ -33,6 +35,9 @@ type Row = {
   mentor_slug: string;
   mentor_role: string | null;
   session_count?: number | null;
+  schedule_mode?: string | null;
+  upcoming_dates?: number | null;
+  next_date?: string | null;
 };
 
 const BOOKING_WINDOW_DAYS = 90;
@@ -48,19 +53,28 @@ export async function listMyInvites(): Promise<MyInvite[]> {
   if (error) throw error;
   const rows = (data ?? []) as Row[];
   return Promise.all(
-    rows.map(async (row) => ({
+    rows.map(async (row) => {
+      const isGroup = row.schedule_mode === "fixed";
+      const count = Math.max(1, Number(row.session_count) || 1);
+      const upcoming = Math.max(0, Number(row.upcoming_dates) || 0);
+      const price = row.is_free ? 0 : Number(row.price) || 0;
+      // A group's price covers its upcoming dates (the price a session × how many are left), as checkout charges.
+      const perSession = Math.round((price / count) * 100) / 100;
+      return {
       id: row.invite_id,
       status: row.status,
       invitedAt: row.invited_at,
+      nextDate: isGroup ? (row.next_date ?? null) : null,
       offering: {
         id: row.offering_id,
         title: row.title?.trim() || "Mentorship session",
         description: row.description?.trim() ?? "",
         durationMinutes: row.duration_minutes,
-        price: row.is_free ? 0 : Number(row.price) || 0,
-        hasOpenTimes: await hasOpenTimes(row.offering_id),
+        price: isGroup ? Math.round(perSession * upcoming * 100) / 100 : price,
+        hasOpenTimes: isGroup ? upcoming > 0 : await hasOpenTimes(row.offering_id),
         plusEligible: Boolean(row.plus_eligible),
-        sessionCount: Math.max(1, Number(row.session_count) || 1),
+        sessionCount: isGroup ? Math.max(1, upcoming) : count,
+        scheduleMode: isGroup ? ("fixed" as const) : ("mentee_picks" as const),
       },
       mentor: {
         userId: row.mentor_id,
@@ -69,7 +83,8 @@ export async function listMyInvites(): Promise<MyInvite[]> {
         slug: row.mentor_slug,
         role: row.mentor_role?.trim() || null,
       },
-    })),
+      };
+    }),
   );
 }
 

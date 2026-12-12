@@ -54,9 +54,10 @@ function Status() {
       const { data } = await browserSupabase().from("sessions").select("title, scheduled_at").eq("id", result.session_id).maybeSingle();
       return data ? { ...result, title: data.title, detail: formatEventDateTime(data.scheduled_at) } : result;
     }
-    if (result.kind === "course" && result.session_id) {
+    if ((result.kind === "course" || result.kind === "group") && result.session_id) {
       const { data } = await browserSupabase().from("sessions").select("title, scheduled_at, series_total").eq("id", result.session_id).maybeSingle();
-      return data ? { ...result, title: data.title, detail: copy.course.detail(data.title, Number(data.series_total) || 1, formatEventDateTime(data.scheduled_at)) } : result;
+      const text = result.kind === "group" ? copy.group : copy.course;
+      return data ? { ...result, title: data.title, detail: text.detail(data.title, Number(data.series_total) || 1, formatEventDateTime(data.scheduled_at)) } : result;
     }
     if (result.kind === "order" && result.order_id) {
       // "title" carries the fulfilment here: e-book orders can be downloaded at once.
@@ -141,6 +142,14 @@ function Status() {
         </Link>
       </AccountNotice>
     );
+  if (outcome.needs_refund && outcome.kind === "group")
+    return (
+      <AccountNotice title={copy.refund.groupTitle} body={copy.refund.groupBody(formatRupees(outcome.amount))}>
+        <Link href="/invites" className={buttonClasses("brand")}>
+          {copy.refund.groupCta}
+        </Link>
+      </AccountNotice>
+    );
   if (outcome.needs_refund)
     return outcome.kind === "course" ? (
       <AccountNotice title={copy.refund.courseTitle} body={copy.refund.courseBody(formatRupees(outcome.amount))}>
@@ -184,6 +193,14 @@ function Status() {
       <AccountNotice title={copy.course.title} body={`${outcome.detail ? `${outcome.detail} ` : ""}${copy.course.body} ${paid}.`}>
         <Link href="/sessions" className={buttonClasses("brand")}>
           {copy.course.cta}
+        </Link>
+      </AccountNotice>
+    );
+  if (outcome.kind === "group")
+    return (
+      <AccountNotice title={copy.group.title} body={`${outcome.detail ? `${outcome.detail} ` : ""}${copy.group.body} ${paid}.`}>
+        <Link href="/sessions" className={buttonClasses("brand")}>
+          {copy.group.cta}
         </Link>
       </AccountNotice>
     );

@@ -16,6 +16,7 @@ export type MentorOffering = {
   hasOpenTimes: boolean; // any open slot in the next 90 days (mentor_open_slots)
   plusEligible: boolean; // a plan's free session can book it (mentorship_offerings.plus_eligible)
   sessionCount: number; // 2+ = a course: every session booked (and paid for) at once; price is the course total
+  scheduleMode?: "mentee_picks" | "fixed"; // fixed = a group (invite only): the mentor set the dates; price covers the upcoming ones
 };
 
 // Platform `experiences` item: start_date / end_date are "YYYY-MM"; no end_date = current role.

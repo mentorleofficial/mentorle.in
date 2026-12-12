@@ -10,6 +10,7 @@ import { browserSupabase } from "@/lib/supabase/browser";
 export type CheckoutItem =
   | { kind: "session"; offeringId: string; startsAt: string; notes?: string }
   | { kind: "course"; offeringId: string; slots: string[]; notes?: string }
+  | { kind: "group"; offeringId: string; notes?: string }
   | { kind: "event"; eventId: string }
   | { kind: "membership"; planId: string }
   | { kind: "order"; formatId: string; contact: { name: string; phone: string }; shipping?: ShippingAddress | null };
@@ -45,6 +46,8 @@ export async function startCheckout(item: CheckoutItem) {
       ? { kind: "session", offering_id: item.offeringId, scheduled_at: item.startsAt, notes: item.notes ?? "" }
       : item.kind === "course"
         ? { kind: "course", offering_id: item.offeringId, slots: item.slots, notes: item.notes ?? "" }
+        : item.kind === "group"
+          ? { kind: "group", offering_id: item.offeringId, notes: item.notes ?? "" }
         : item.kind === "event"
           ? { kind: "event", event_id: item.eventId }
           : item.kind === "order"

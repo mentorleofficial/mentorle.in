@@ -11,7 +11,7 @@ import { bookingCopy as copy } from "@/data/booking";
 import type { MentorOffering } from "@/data/mentor-details";
 import { formatPrice } from "@/data/mentor-details";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { SlotTakenError, bookingService } from "@/lib/booking/service";
+import { SlotTakenError, bookingService, type GroupDate } from "@/lib/booking/service";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { formatClock, formatEventDay, istDayKey } from "@/lib/dates";
 import { CheckoutError, startCheckout } from "@/lib/payments/checkout";
@@ -89,8 +89,14 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
   const [gone, setGone] = useState(false);
   const offering = live ?? shownOffering;
   const priceChanged = !!live && live.price !== shownOffering.price;
-  const need = Math.max(1, offering.sessionCount ?? 1);
-  const isCourse = need > 1;
+  // A group (the mentor set the dates): no picking; joining books every upcoming date.
+  const isGroup = shownOffering.scheduleMode === "fixed";
+  const [groupDates, setGroupDates] = useState<GroupDate[] | null>(null);
+  const need = isGroup ? Math.max(1, picked.length) : Math.max(1, offering.sessionCount ?? 1);
+  const isCourse = !isGroup && need > 1;
+  const multi = isCourse || isGroup;
+  const groupClash = isGroup && (groupDates ?? []).some((d) => picked.includes(d.startsAt) && d.myClash);
+  const groupJoined = isGroup && (groupDates ?? []).some((d) => d.joined);
 
   const load = useCallback(async () => {
     setLoadError(false);
@@ -106,6 +112,32 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
     let current = true;
     // A failed read keeps the profile's copy (checkout still charges the real price).
     const fresh = bookingService.offering(shownOffering.id).catch(() => undefined);
+    if (isGroup) {
+      Promise.all([fresh, bookingService.groupDates(shownOffering.id)])
+        .then(([latest, dates]) => {
+          if (!current) return;
+          const upcoming = dates.filter((d) => d.status === "scheduled" && Date.parse(d.startsAt) > Date.now()).map((d) => d.startsAt);
+          if (latest === null) setGone(true);
+          else if (latest) {
+            // The price covers the upcoming dates (the price a session × how many are left), as checkout charges.
+            const perSession = Math.round((latest.price / Math.max(1, latest.sessionCount)) * 100) / 100;
+            setLive({ ...shownOffering, ...latest, price: Math.round(perSession * upcoming.length * 100) / 100 });
+          }
+          setGroupDates(dates);
+          setSlots([]);
+          setPicked(upcoming);
+          if (upcoming.length) setStep("confirm");
+        })
+        .catch(() => {
+          if (!current) return;
+          setLoadError(true);
+          setGroupDates([]);
+          setSlots([]);
+        });
+      return () => {
+        current = false;
+      };
+    }
     Promise.all([fresh, bookingService.openSlots(shownOffering.id)])
       .then(([latest, list]) => {
         if (!current) return;
@@ -143,7 +175,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
 
   // Back from signup/onboarding: jump to the chosen time if it's still open.
   useEffect(() => {
-    if (resumed.current || !slots || !initialStartsAt) return;
+    if (resumed.current || !slots || !initialStartsAt || isGroup) return;
     resumed.current = true;
     const wanted = initialStartsAt.split(",").filter(Boolean);
     const matches = wanted.map((time) => slots.find((slot) => Date.parse(slot) === Date.parse(time))).filter((slot): slot is string => !!slot);
@@ -154,10 +186,10 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
       setPicked([...matches].sort());
       setStep("confirm");
     });
-  }, [slots, initialStartsAt, need, isCourse]);
+  }, [slots, initialStartsAt, need, isCourse, isGroup]);
 
   // Where signup / onboarding send people back to: this profile, reopening this dialog at this time.
-  const here = picked.length ? `/mentors/${mentor.slug}?book=${offering.id}&at=${encodeURIComponent(picked.join(","))}` : `/mentors/${mentor.slug}`;
+  const here = isGroup ? "/invites" : picked.length ? `/mentors/${mentor.slug}?book=${offering.id}&at=${encodeURIComponent(picked.join(","))}` : `/mentors/${mentor.slug}`;
   const goTo = (path: string) => {
     onClose();
     router.push(`${path}?redirect=${encodeURIComponent(here)}`);
@@ -177,11 +209,19 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
     setSubmitting(true);
     setError("");
     try {
-      await startCheckout(isCourse ? { kind: "course", offeringId: offering.id, slots: picked, notes } : { kind: "session", offeringId: offering.id, startsAt, notes });
+      await startCheckout(
+        isGroup
+          ? { kind: "group", offeringId: offering.id, notes }
+          : isCourse
+            ? { kind: "course", offeringId: offering.id, slots: picked, notes }
+            : { kind: "session", offeringId: offering.id, startsAt, notes },
+      );
       // Cashfree takes over the page; the status page confirms the booking.
     } catch (caught) {
       setSubmitting(false);
-      if (caught instanceof CheckoutError && caught.code === "23P01") {
+      if (caught instanceof CheckoutError && caught.code === "23P01" && isGroup) {
+        setError(copy.errors.groupClash);
+      } else if (caught instanceof CheckoutError && caught.code === "23P01") {
         setError(isCourse ? copy.errors.courseTaken : copy.errors.taken);
         setStartsAt(null);
         setStep("pick");
@@ -197,6 +237,19 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
     if (paid && !useFree) return pay();
     setSubmitting(true);
     setError("");
+    if (isGroup) {
+      try {
+        const result = await bookingService.joinGroup({ offeringId: offering.id, notes });
+        void bookingService.sendCourseEmail(result.sessionIds[0]);
+        setBooked({ meetingUrl: result.meetingUrl });
+        setStep("done");
+      } catch (caught) {
+        setError(caught instanceof SlotTakenError ? copy.errors.groupClash : caught instanceof Error && caught.message ? caught.message : copy.errors.generic);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     if (isCourse) {
       try {
         const result = await bookingService.bookCourse({ offeringId: offering.id, slots: picked, notes });
@@ -244,16 +297,20 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
         <dt className="text-sm text-ink-soft">{offering.title}</dt>
         <dd className="mt-1 text-base text-ink">with {mentor.fullName}</dd>
       </div>
-      {isCourse ? (
+      {multi ? (
         <ol className="grid gap-2 sm:col-span-2">
-          {picked.map((slot, index) => (
-            <li key={slot} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-line pt-2 first:border-t-0 first:pt-0">
-              <span className="text-sm text-ink-soft">{copy.confirm.session(index + 1, need)}</span>
-              <span className="text-base text-ink">
-                {formatEventDay(slot)} · {formatClock(slot)} IST
-              </span>
-            </li>
-          ))}
+          {picked.map((slot, index) => {
+            const clash = isGroup && groupDates?.some((d) => d.startsAt === slot && d.myClash);
+            return (
+              <li key={slot} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-line pt-2 first:border-t-0 first:pt-0">
+                <span className="text-sm text-ink-soft">{copy.confirm.session(index + 1, need)}</span>
+                <span className="text-base text-ink">
+                  {formatEventDay(slot)} · {formatClock(slot)} IST
+                </span>
+                {clash && <span className="w-full text-right text-sm text-brand-dark">{copy.confirm.groupClashMark}</span>}
+              </li>
+            );
+          })}
           <li className="text-sm text-ink-soft">
             {copy.pick.sessionsLength(need, offering.durationMinutes)}
             {paid ? "" : ` · ${formatPrice(offering.price)}`}
@@ -283,7 +340,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
           ) : (
             <dl className="grid gap-1.5 text-sm">
               <div className="flex justify-between gap-4 text-ink-soft">
-                <dt>{isCourse ? copy.confirm.coursePrice(need) : copy.confirm.price}</dt>
+                <dt>{isGroup ? copy.confirm.groupPrice(need) : isCourse ? copy.confirm.coursePrice(need) : copy.confirm.price}</dt>
                 <dd className={memberPercent ? "line-through" : ""}>{formatPrice(offering.price)}</dd>
               </div>
               {memberPercent > 0 && (
@@ -343,15 +400,15 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
             </svg>
           </span>
           <h2 id={titleId} className="text-[1.75rem] leading-tight font-medium text-ink md:text-[2rem]">
-            {isCourse ? copy.done.courseTitle : copy.done.title}
+            {isGroup ? copy.done.groupTitle : isCourse ? copy.done.courseTitle : copy.done.title}
           </h2>
           <p className="mx-auto mt-3 max-w-[26rem] text-base leading-snug text-ink">
-            {isCourse ? copy.done.courseSubtitle(mentor.fullName) : copy.done.subtitle(mentor.fullName)}
+            {isGroup ? copy.done.groupSubtitle(mentor.fullName) : isCourse ? copy.done.courseSubtitle(mentor.fullName) : copy.done.subtitle(mentor.fullName)}
           </p>
           <div className="mt-8 space-y-4 text-left">
             {summary}
             <div className="border border-line p-5">
-              <p className="text-sm text-ink-soft">{isCourse ? copy.done.courseJoin : copy.done.join}</p>
+              <p className="text-sm text-ink-soft">{multi ? copy.done.courseJoin : copy.done.join}</p>
               <p className="mt-1 text-base break-all text-ink">
                 <a href={booked.meetingUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
                   {booked.meetingUrl}
@@ -367,7 +424,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                 >
                   {copied ? copy.done.copied : copy.done.copy}
                 </button>
-                {!isCourse && (
+                {!multi && (
                 <a
                   href={googleCalendarUrl(`${offering.title} with ${mentor.fullName}`, startsAt, offering.durationMinutes, booked.meetingUrl)}
                   target="_blank"
@@ -399,10 +456,16 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
       return (
         <div className="text-center">
           <h2 id={titleId} className="text-[1.75rem] leading-tight font-medium text-ink md:text-[2rem]">
-            {isCourse ? copy.confirm.courseTitle : copy.confirm.title}
+            {isGroup ? copy.confirm.groupTitle : isCourse ? copy.confirm.courseTitle : copy.confirm.title}
           </h2>
+          {isGroup && <p className="mx-auto mt-3 max-w-[26rem] text-base leading-snug text-ink">{copy.confirm.groupIntro(mentor.fullName, need)}</p>}
           <div className="mt-8 space-y-4 text-left">
             {priceNote}
+            {groupClash && (
+              <p role="status" className="border border-line bg-[#fff0ea] px-4 py-3 text-sm text-brand-dark">
+                {copy.confirm.groupClash}
+              </p>
+            )}
             {summary}
             <ul className="space-y-1.5 text-sm text-ink-soft">
               {copy.rules.map((line) => (
@@ -474,28 +537,55 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                   type="button"
                   loading={submitting}
                   loadingLabel={paid && !useFree ? copy.confirm.paying : copy.confirm.submitting}
+                  disabled={groupClash}
                   onClick={() => void confirm()}
                 >
-                  {!paid ? copy.confirm.submit : useFree ? copy.confirm.bookFree : copy.confirm.pay(formatPrice(payable))}
+                  {isGroup
+                    ? paid
+                      ? copy.confirm.groupPay(formatPrice(payable))
+                      : copy.confirm.groupSubmit
+                    : !paid
+                      ? copy.confirm.submit
+                      : useFree
+                        ? copy.confirm.bookFree
+                        : copy.confirm.pay(formatPrice(payable))}
                 </SubmitButton>
                 {paid && !useFree && (
                   <p className="text-xs leading-snug text-ink-soft">
-                    {copy.confirm.payNote} <PolicyNote />
+                    {isGroup ? copy.confirm.groupPayNote : copy.confirm.payNote} <PolicyNote />
                   </p>
                 )}
               </>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setStep("pick");
-              }}
-              className="text-sm text-ink underline-offset-4 hover:underline focus-visible:underline"
-            >
-              {isCourse ? copy.confirm.courseBack : copy.confirm.back}
-            </button>
+            {!isGroup && (
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  setStep("pick");
+                }}
+                className="text-sm text-ink underline-offset-4 hover:underline focus-visible:underline"
+              >
+                {isCourse ? copy.confirm.courseBack : copy.confirm.back}
+              </button>
+            )}
           </div>
+        </div>
+      );
+    }
+
+    if (isGroup) {
+      // Still loading, couldn't load, already joined, or no dates left (otherwise it went straight to confirm).
+      const message = !groupDates ? copy.confirm.groupLoading : loadError ? copy.errors.generic : groupJoined ? copy.confirm.groupJoined : copy.confirm.groupNone;
+      return (
+        <div className="text-center">
+          <h2 id={titleId} className="text-[1.75rem] leading-tight font-medium text-ink md:text-[2rem]">
+            {copy.confirm.groupTitle}
+          </h2>
+          <p className="mx-auto mt-3 flex max-w-[26rem] items-center justify-center gap-2 text-base leading-snug text-ink" role="status">
+            {!groupDates && <Spinner />}
+            {message}
+          </p>
         </div>
       );
     }

@@ -534,3 +534,15 @@ No Figma: the program card is built from the homepage's events carousel (DESIGN-
 | CO5 | Emails and My sessions | — | One "You're booked: 4 sessions" email with every session, its link and a calendar file; the mentor gets one booking email. My sessions shows each session with a "Session 2 of 4" chip; the platform's bookings show the same. Reminders go before each session as usual. | Built |
 | CO6 | Cancelling | User: mentees can't cancel or reschedule. | The mentor or an admin can cancel or move single sessions of a course. A cancelled paid session puts its share of the price (price ÷ sessions) on the refund list. | Built |
 | CO7 | Refunds | User: refunds are cash back, approved by hand from the admin's list. | New Admin → Refunds ("Refunds to approve"): cancelled paid sessions, paid registrations for cancelled events and payments whose booking couldn't be made. The admin refunds through Cashfree, records a refund made another way (with a reference), or declines with a reason. The mentee gets a notification either way; nothing is refunded without the admin. | Built |
+
+## 31. Groups with fixed dates — built 2026-12-10
+
+No Figma: built from the invitation card and the booking dialog's course confirm step.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| GR1 | Groups | Client: a mentor runs a recurring group on a fixed schedule for invited mentees. User: at most 10 dates, no limit on group size, always invite only. | On the platform a mentor picks Type → Group, then sets the dates from the card (start date, days, time, number of dates), sees clashes with their calendar and skips those dates before saving. Dates can be changed until the first mentee joins. | Built |
+| GR2 | Joining | — | The invited mentee sees the group on `/invites` (length, first date, price for the upcoming sessions) and "See dates & join" opens the dialog straight on the dates: free groups join in one click, paid ones go to checkout. A date that clashes with the mentee's other sessions is marked and joining is blocked. Copy is placeholder (`src/data/invites.ts`, `src/data/booking.ts`). | Needs review (no design) |
+| GR3 | Price | User: each member pays the tier price × sessions. | The price a session × the dates still to come (joining late costs less); the member discount applies, plan free sessions don't. The mentor earns their payout for every member's session. | Built |
+| GR4 | Mentor changes | — | Move or cancel one date for the whole group, remove a member (their invitation is withdrawn) or end the group early. Members get a bell notification and an email (sent in batches); cancelled paid sessions go to Admin → Refunds. Changing every remaining date's day or time at once isn't built: the mentor moves dates one by one. | Needs review |
+| GR5 | One link, own sessions | — | The whole group shares one meeting link; each member has their own session rows, so reminders, ratings and attendance stay per mentee, and My sessions shows "Session 2 of 4". | Built |

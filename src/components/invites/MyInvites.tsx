@@ -11,6 +11,7 @@ import { mentorDetailCopy, formatPrice } from "@/data/mentor-details";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { listMyInvites } from "@/lib/invites/service";
 import type { MyInvite } from "@/lib/invites/service";
+import { formatEventDateTime } from "@/lib/dates";
 import { prefetchFor } from "@/lib/routes";
 
 const bookButton =
@@ -86,10 +87,11 @@ function InviteList() {
 function InviteCard({ invite, onBooked }: { invite: MyInvite; onBooked: () => void }) {
   const { offering, mentor } = invite;
   const booked = invite.status === "booked";
+  const isGroup = offering.scheduleMode === "fixed";
   return (
     <li className={`border bg-white p-5 md:p-7 ${booked ? "border-[#cbcbcb]" : "border-ink"}`}>
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className={`inline-flex h-7 items-center px-3 text-xs ${booked ? "bg-surface text-ink" : "bg-[#fff0ea] text-brand"}`}>{copy.chip[invite.status]}</span>
+        <span className={`inline-flex h-7 items-center px-3 text-xs ${booked ? "bg-surface text-ink" : "bg-[#fff0ea] text-brand"}`}>{isGroup && booked ? copy.group.joined : copy.chip[invite.status]}</span>
         <span className="text-xs tracking-[0.06em] text-muted uppercase">{copy.invitedOn(invitedDate(invite.invitedAt))}</span>
       </div>
       <h2 className="mt-3 text-xl leading-snug font-medium text-ink lg:text-2xl">{offering.title}</h2>
@@ -108,26 +110,39 @@ function InviteCard({ invite, onBooked }: { invite: MyInvite; onBooked: () => vo
         <div>
           <dt className="text-[0.8125rem] tracking-[0.06em] text-muted">{mentorDetailCopy.durationLabel}</dt>
           <dd className="mt-2 text-base text-ink">
-            {offering.sessionCount > 1 ? mentorDetailCopy.programLength(offering.sessionCount, offering.durationMinutes) : mentorDetailCopy.minutes(offering.durationMinutes)}
+            {isGroup
+              ? copy.group.length(offering.sessionCount, offering.durationMinutes)
+              : offering.sessionCount > 1
+                ? mentorDetailCopy.programLength(offering.sessionCount, offering.durationMinutes)
+                : mentorDetailCopy.minutes(offering.durationMinutes)}
           </dd>
         </div>
+        {isGroup && invite.nextDate && (
+          <div>
+            <dt className="text-[0.8125rem] tracking-[0.06em] text-muted">{copy.group.nextLabel}</dt>
+            <dd className="mt-2 text-base text-ink">{formatEventDateTime(invite.nextDate)}</dd>
+          </div>
+        )}
         <div>
           <dt className="text-[0.8125rem] tracking-[0.06em] text-muted">{mentorDetailCopy.priceLabel}</dt>
-          <dd className="mt-2 text-base text-ink">{offering.sessionCount > 1 && offering.price > 0 ? mentorDetailCopy.programTotal(formatPrice(offering.price)) : formatPrice(offering.price)}</dd>
+          <dd className="mt-2 text-base text-ink">{isGroup && offering.price > 0 ? copy.group.total(formatPrice(offering.price)) : offering.sessionCount > 1 && offering.price > 0 ? mentorDetailCopy.programTotal(formatPrice(offering.price)) : formatPrice(offering.price)}</dd>
         </div>
       </dl>
-      {booked && <p className="mt-5 text-sm text-ink-soft">{copy.bookedNote}</p>}
+      {booked && <p className="mt-5 text-sm text-ink-soft">{isGroup ? copy.group.joinedNote : copy.bookedNote}</p>}
+      {isGroup && !booked && !invite.nextDate && <p className="mt-5 text-sm text-ink-soft">{copy.group.none}</p>}
       <div className="mt-6 flex flex-wrap gap-3">
-        {/* BookButton reads ?book=&at= (useSearchParams). */}
-        <Suspense fallback={<span className={bookButton} aria-hidden>{booked ? copy.bookAgain : mentorDetailCopy.bookSession} →</span>}>
-          <BookButton
-            mentor={{ userId: mentor.userId, fullName: mentor.fullName, slug: mentor.slug }}
-            offering={offering}
-            label={booked ? copy.bookAgain : offering.sessionCount > 1 ? mentorDetailCopy.bookProgram : mentorDetailCopy.bookSession}
-            className={bookButton}
-            onClosed={onBooked}
-          />
-        </Suspense>
+        {/* BookButton reads ?book=&at= (useSearchParams). A joined group (or one with no dates left) has no button. */}
+        {!(isGroup && (booked || !invite.nextDate)) && (
+          <Suspense fallback={<span className={bookButton} aria-hidden>{booked ? copy.bookAgain : mentorDetailCopy.bookSession} →</span>}>
+            <BookButton
+              mentor={{ userId: mentor.userId, fullName: mentor.fullName, slug: mentor.slug }}
+              offering={offering}
+              label={isGroup ? copy.group.join : booked ? copy.bookAgain : offering.sessionCount > 1 ? mentorDetailCopy.bookProgram : mentorDetailCopy.bookSession}
+              className={bookButton}
+              onClosed={onBooked}
+            />
+          </Suspense>
+        )}
         {booked ? (
           <Link href="/sessions" prefetch={prefetchFor("/sessions")} className={secondaryButton}>
             {copy.viewSessions}

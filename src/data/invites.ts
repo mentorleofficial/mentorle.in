@@ -14,6 +14,17 @@ export const invitesCopy = {
   by: "from",
   bookedNote: "You’ve booked this. You can book it again whenever you like.",
   bookAgain: "Book again",
+  // Groups (the mentor set the dates; placeholder copy, GR rows in SPEC-VS-DESIGN)
+  group: {
+    joined: "Joined",
+    length: (n: number, minutes: number) => `Group · ${n} × ${minutes} min`,
+    next: (date: string) => `Next session ${date}`,
+    nextLabel: "Starts",
+    total: (price: string) => `${price} for the upcoming sessions`,
+    join: "See dates & join",
+    joinedNote: "You’ve joined this group. Your sessions are in My sessions.",
+    none: "This group has no upcoming dates.",
+  },
   viewMentor: "View mentor",
   viewSessions: "View my sessions",
   empty: {
