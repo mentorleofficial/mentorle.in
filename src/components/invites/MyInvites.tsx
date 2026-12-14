@@ -84,7 +84,7 @@ function InviteList() {
 
 // One invitation: the offering (title, description, length, price) with the mentor, and Book. Booked ones stay
 // listed (marked Booked) so the mentee can book the offering again.
-function InviteCard({ invite, onBooked }: { invite: MyInvite; onBooked: () => void }) {
+export function InviteCard({ invite, onBooked, showMentor = true }: { invite: MyInvite; onBooked: () => void; showMentor?: boolean }) {
   const { offering, mentor } = invite;
   const booked = invite.status === "booked";
   const isGroup = offering.scheduleMode === "fixed";
@@ -95,7 +95,7 @@ function InviteCard({ invite, onBooked }: { invite: MyInvite; onBooked: () => vo
         <span className="text-xs tracking-[0.06em] text-muted uppercase">{copy.invitedOn(invitedDate(invite.invitedAt))}</span>
       </div>
       <h2 className="mt-3 text-xl leading-snug font-medium text-ink lg:text-2xl">{offering.title}</h2>
-      <p className="mt-3 flex items-center gap-2 text-sm text-ink-soft">
+      {showMentor && <p className="mt-3 flex items-center gap-2 text-sm text-ink-soft">
         <Avatar name={mentor.fullName} url={mentor.avatarUrl} className="size-7 text-[0.625rem]" />
         <span>
           {copy.by}{" "}
@@ -104,7 +104,7 @@ function InviteCard({ invite, onBooked }: { invite: MyInvite; onBooked: () => vo
           </Link>
           {mentor.role && <span>, {mentor.role}</span>}
         </span>
-      </p>
+      </p>}
       {offering.description && <p className="mt-4 max-w-[48rem] text-base leading-[1.625rem] whitespace-pre-line text-muted">{offering.description}</p>}
       <dl className="mt-5 flex flex-wrap gap-x-12 gap-y-4">
         <div>
@@ -148,9 +148,11 @@ function InviteCard({ invite, onBooked }: { invite: MyInvite; onBooked: () => vo
             {copy.viewSessions}
           </Link>
         ) : (
-          <Link href={`/mentors/${mentor.slug}`} className={secondaryButton}>
-            {copy.viewMentor}
-          </Link>
+          showMentor && (
+            <Link href={`/mentors/${mentor.slug}`} className={secondaryButton}>
+              {copy.viewMentor}
+            </Link>
+          )
         )}
       </div>
     </li>

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MentorBanner } from "@/components/home/MentorBanner";
 import { MentorBooks } from "@/components/mentor-details/MentorBooks";
-import { MentorAbout, MentorExpertise, MentorExperience, MentorHero, MentorPrograms, MentorSessions } from "@/components/mentor-details/MentorProfileSections";
+import { MentorOfferingsLive } from "@/components/mentor-details/MentorOfferingsLive";
+import { MentorAbout, MentorExpertise, MentorExperience, MentorHero } from "@/components/mentor-details/MentorProfileSections";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { mentorDetailCopy } from "@/data/mentor-details";
 import { getMentorProfile, getMentorSlugs } from "@/lib/mentors/queries";
@@ -50,8 +51,7 @@ async function MentorView({ slug }: { slug: string }) {
       <JsonLd data={[mentorSchema(mentor), breadcrumbSchema([{ name: mentorDetailCopy.breadcrumbParent, path: "/mentors" }, { name: mentor.fullName, path: `/mentors/${mentor.slug}` }])]} />
       <MentorHero mentor={mentor} />
       <MentorAbout mentor={mentor} />
-      <MentorPrograms mentor={mentor} />
-      <MentorSessions mentor={mentor} />
+      <MentorOfferingsLive mentor={mentor} />
       <MentorBooks mentor={mentor} />
       <MentorExpertise mentor={mentor} />
       <MentorExperience mentor={mentor} />

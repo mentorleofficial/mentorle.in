@@ -1,21 +1,38 @@
 "use client";
 
+import Image from "next/image";
 import { Suspense } from "react";
 import { BookButton } from "@/components/booking/BookButton";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { CenteredCarousel } from "@/components/ui/CenteredCarousel";
+import { ProgressiveBlur } from "@/components/ui/ProgressiveBlur";
 import { mentorDetailCopy as copy, formatPrice } from "@/data/mentor-details";
 import type { MentorOffering } from "@/data/mentor-details";
+import { canOptimizeImage } from "@/lib/images";
 
 type Mentor = { userId: string; fullName: string; slug: string };
 
 // A course on the mentor profile's "Featured programs": a dark card in the homepage Live Gatherings carousel's
 // layout (tag top-left, title, description and actions bottom-left, the per-session price bottom-right), so courses
-// stand out from the single sessions listed below. No Figma (SPEC-VS-DESIGN, CO rows).
+// stand out from the single sessions listed below. A course with a cover (set by the mentor on the platform) shows
+// it behind the text, as the carousel shows event banners. No Figma (SPEC-VS-DESIGN, CO rows).
 function ProgramCard({ mentor, course, isActive }: { mentor: Mentor; course: MentorOffering; isActive: boolean }) {
   const perSession = course.price > 0 ? Math.round(course.price / course.sessionCount) : 0;
   return (
     <div className="absolute inset-0 bg-ink text-white">
+      {course.coverImageUrl && (
+        <>
+          <Image
+            src={course.coverImageUrl}
+            alt=""
+            fill
+            unoptimized={!canOptimizeImage(course.coverImageUrl)}
+            sizes="(min-width: 1024px) 57rem, 82vw"
+            className={`object-cover transition-transform duration-[1200ms] ease-out ${isActive ? "scale-100" : "scale-110"}`}
+          />
+          <ProgressiveBlur active={isActive} className="h-[75%] sm:h-[62%]" />
+        </>
+      )}
       <span
         aria-hidden={!isActive}
         className={`absolute top-6 left-6 bg-neutral-500/70 px-3 py-1.5 text-[0.9375rem] text-white backdrop-blur-md transition-opacity duration-500 md:top-8 md:left-8 ${
