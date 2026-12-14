@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatedHeight } from "@/components/ui/AnimatedHeight";
@@ -21,7 +21,15 @@ type SiteDialogProps = {
 // The auth dialogs' overlay and card for dialogs opened from a page (booking, rating): a portal over everything,
 // blurred backdrop, square white card with ✕, focus trapped inside and returned afterwards, Esc / outside click to
 // close, page scroll locked (Lenis pauses with overflow hidden). The card's height glides between steps.
-export function SiteDialog({ titleId, closeLabel, onClose, children, widthClass = "max-w-[34.4375rem]", stepKey }: SiteDialogProps) {
+// A page can open a dialog during its first render (?book=&at= after signup), but the portal needs `document`, which
+// the server doesn't have: the dialog appears once the page runs in the browser.
+const subscribe = () => () => {};
+export function SiteDialog(props: SiteDialogProps) {
+  const inBrowser = useSyncExternalStore(subscribe, () => true, () => false);
+  return inBrowser ? <DialogCard {...props} /> : null;
+}
+
+function DialogCard({ titleId, closeLabel, onClose, children, widthClass = "max-w-[34.4375rem]", stepKey }: SiteDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
