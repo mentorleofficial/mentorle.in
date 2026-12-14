@@ -16,9 +16,14 @@ export type EventSpeaker = {
   links: { label: string; href: string }[];
 };
 
+// One day of an event (the platform's event_days(): its "Multiple Sessions" list, or one per date of a range that
+// spans several days). `id` keys that day's join link in get_event_meeting_links().session_links.
+export type EventDay = { id: string; title: string | null; startsAt: string; endsAt: string };
+
 export type EventDetail = {
   id: string; // events_programs.id, used for registration
   slug: string;
+  days: EventDay[]; // always at least one; more than one = a multi-day event
   updatedAt: string | null; // events_programs.updated_at (sitemap lastModified)
   kind: string; // label next to the status chip ("Event", "Workshop", "Guest Session"…)
   status: EventStatus;
@@ -56,14 +61,41 @@ export const eventDetailCopy = {
   viewEvent: "View Event",
   coverBrand: "MENTORLE",
   status: { upcoming: "Upcoming", live: "Happening now", completed: "Completed", cancelled: "Cancelled" } satisfies Record<EventStatus, string>,
-  details: { title: "Event details", dateTime: "Date & Time", location: "Location", deadline: "Registration Deadline" },
+  details: {
+    title: "Event details",
+    dateTime: "Date & Time",
+    dates: "Dates",
+    location: "Location",
+    deadline: "Registration Deadline",
+    seeSchedule: "See the schedule",
+    firstDay: "on day 1",
+  },
+  // Events that run over several days.
+  multiDay: {
+    label: (days: number) => `${days}-day event`,
+    summary: (days: number) => `${days} days · ${days} sessions`,
+    category: (days: number) => `${days} days`,
+  },
+  schedule: {
+    title: "Schedule",
+    intro: (days: number) => `This event runs over ${days} days. Registering signs you up for every day, so plan to join each session.`,
+    day: (n: number) => `Day ${n}`,
+    live: "Happening now",
+    today: "Today",
+    next: "Up next",
+    done: "Done",
+    join: "Join",
+    joinLabel: (n: number) => `Join day ${n}`,
+  },
   registration: {
     register: "Register Now",
     closed: "Registration closed",
     working: "Registering…",
     registered: "You’re registered",
     join: "Join the meeting",
-    registeredNote: "We’ll email you the details before the event.",
+    joinDay: (n: number, when: string) => `Join day ${n} (${when})`,
+    registeredNote: "We’ve emailed you the details and will remind you before the event.",
+    registeredNoteMulti: (days: number) => `You’re registered for all ${days} days. We’ve emailed you the schedule and will remind you before each day.`,
     cancel: "Cancel registration",
     pay: (amount: string) => `Pay ${amount} & register`,
     paying: "Opening checkout…",

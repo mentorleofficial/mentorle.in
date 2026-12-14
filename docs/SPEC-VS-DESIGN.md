@@ -496,3 +496,53 @@ From the client's feedback list (no Figma for these changes).
 | FB1 | Header nav | Figma header: Mentors, Events, Community, Pricing (Offers and Books added later). Client: drop Community, add Become a Mentor, rename Offers to Student Offers. | Header: Mentors, Events, Student Offers, Books, Become a Mentor, Pricing. Community stays in the footer's Platform column. With the longer labels the full nav needs 1400px beside the centred logo, so the menu button now shows below 1400px (was 1280px). | Built |
 | FB2 | Login as Mentor | Client: a mentor login option on the login and sign-up pages, going to platform.mentorle.in. | Under the login and sign-up forms (and the event quick signup): an "Are you a mentor?" divider and an outlined full-width "Login as Mentor" button to the platform's login. | Needs design review |
 | FB3 | Role lock | Client: mentors can't log in on mentorle.in and mentees can't log in on the platform. | mentorle.in already signs mentor and admin accounts out and points them to the platform. The platform now does the same for mentees, pointing them to mentorle.in. | Built |
+
+## 28. Multi-day events — built 2026-12-10
+
+No Figma: built from the event detail and My sessions patterns (DESIGN-SYSTEM, "Multi-day events" and "Event day card").
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| MD1 | Multi-day clarity | Client: make it clear to registrants that an event runs over several days, with a session each day. | Event pages show "3-day event" in the hero, the date range and day count in the details card and cover, and a Schedule section first in the main column ("Registering signs you up for every day"). Cards in the homepage carousel and the Events feed show the day count. | Needs review (no design) |
+| MD2 | Per-day join links | The platform already stores a link per session; mentorle.in only showed the event-wide link (multi-session events had none). | Registered attendees get each day's own link in the schedule, the registration box and My sessions. | Built |
+| MD3 | Range events | An event entered as one range over several dates (e.g. 10 AM 12 Dec → 5 PM 14 Dec). | Treated as one session a day (10 AM – 5 PM each day) when the end time is after the start time; otherwise one continuous event. The platform's event form explains this. | Needs review |
+| MD4 | Emails | — | New: a "You're registered" email listing every day with its link and a calendar file (all days), and a reminder 30 minutes before each day. | Built |
+| MD5 | My sessions | — | Registered event days appear in Upcoming, one card per day ("Event · Day 2 of 3"). | Needs review (no design) |
+
+## 29. Invite-only offerings — built 2026-12-10
+
+No Figma: built from My sessions and the mentor profile's session cards (DESIGN-SYSTEM, "Invitation card").
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| IN1 | Invitations page | Client: mentors can make an offering invite only and invite any mentee; the mentee gets an email and a notification. | `/invites` (signed in, noindex): one card per invitation with the offering, the mentor, length, price, Book a Session (the usual booking dialog) and View mentor. Booked invitations stay listed as Booked with "Book again". The copy is placeholder (`src/data/invites.ts`). | Needs review (no design) |
+| IN2 | Finding the page | — | The invitation email and the bell's "You're invited" notification open `/invites`; My sessions shows a banner while an invitation hasn't been booked. The account menu shows an "Invitations" link only to mentees who have an invitation (invite-only sessions are rare, so no one sees an empty page in the menu). | Needs review |
+| IN3 | Privacy on public pages | — | Invite-only offerings never show on mentor profiles, cards or prices. Only the invited mentee can open or book one: free bookings, plan bookings and paid checkout all check the invite in the database. | Built |
+| IN4 | What mentors see when inviting | User: partly hidden emails, plus enough to tell mentees with the same name apart. | The platform's invite search shows name, photo, a partly hidden email (`ra****@gmail.com`), college, location, headline and the month they joined. It never shows the full email or phone number. | Built |
+
+
+## 30. Courses and refunds — built 2026-12-10
+
+No Figma: the program card is built from the homepage's events carousel (DESIGN-SYSTEM, "Featured programs"); the picker extends the booking dialog.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| CO1 | Courses | Client: a mentor can sell several sessions as one course. User: at most 10 sessions, all within 90 days. | A mentor sets an offering's Sessions (1–10) on the platform. The price is the tier price for the length × the number of sessions; the mentor earns their tier payout for each session. | Built |
+| CO2 | Featured programs | User: feature courses on mentor pages like the homepage events carousel. | A "Featured programs" section on the mentor profile, before Sessions: one dark card per course (sessions, length, course total, price a session, Book the Course). One course shows as a single card, several as the carousel. Copy is placeholder (`src/data/mentor-details.ts`). | Needs review (no design) |
+| CO3 | Picking times | — | The booking dialog asks for a time for every session (any of the mentor's open times, on different days if wanted), lists the picks with remove buttons, and books them together: all or nothing. One meeting link for the whole course. | Needs review (no design) |
+| CO4 | Plans and discounts | User: no plan free sessions on courses; the member discount still applies. | Courses can't be booked with a plan's free session; members get their plan's discount on the course price. | Built |
+| CO5 | Emails and My sessions | — | One "You're booked: 4 sessions" email with every session, its link and a calendar file; the mentor gets one booking email. My sessions shows each session with a "Session 2 of 4" chip; the platform's bookings show the same. Reminders go before each session as usual. | Built |
+| CO6 | Cancelling | User: mentees can't cancel or reschedule. | The mentor or an admin can cancel or move single sessions of a course. A cancelled paid session puts its share of the price (price ÷ sessions) on the refund list. | Built |
+| CO7 | Refunds | User: refunds are cash back, approved by hand from the admin's list. | New Admin → Refunds ("Refunds to approve"): cancelled paid sessions, paid registrations for cancelled events and payments whose booking couldn't be made. The admin refunds through Cashfree, records a refund made another way (with a reference), or declines with a reason. The mentee gets a notification either way; nothing is refunded without the admin. | Built |
+
+## 31. Groups with fixed dates — built 2026-12-10
+
+No Figma: built from the invitation card and the booking dialog's course confirm step.
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| GR1 | Groups | Client: a mentor runs a recurring group on a fixed schedule for invited mentees. User: at most 10 dates, no limit on group size, always invite only. | On the platform a mentor picks Type → Group, then sets the dates from the card (start date, days, time, number of dates), sees clashes with their calendar and skips those dates before saving. Dates can be changed until the first mentee joins. | Built |
+| GR2 | Joining | — | The invited mentee sees the group on `/invites` (length, first date, price for the upcoming sessions) and "See dates & join" opens the dialog straight on the dates: free groups join in one click, paid ones go to checkout. A date that clashes with the mentee's other sessions is marked and joining is blocked. Copy is placeholder (`src/data/invites.ts`, `src/data/booking.ts`). | Needs review (no design) |
+| GR3 | Price | User: each member pays the tier price × sessions. | The price a session × the dates still to come (joining late costs less); the member discount applies, plan free sessions don't. The mentor earns their payout for every member's session. | Built |
+| GR4 | Mentor changes | — | Move or cancel one date for the whole group, remove a member (their invitation is withdrawn) or end the group early. Members get a bell notification and an email (sent in batches); cancelled paid sessions go to Admin → Refunds. Changing every remaining date's day or time at once isn't built: the mentor moves dates one by one. | Needs review |
+| GR5 | One link, own sessions | — | The whole group shares one meeting link; each member has their own session rows, so reminders, ratings and attendance stay per mentee, and My sessions shows "Session 2 of 4". | Built |

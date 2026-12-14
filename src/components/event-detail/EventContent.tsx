@@ -1,13 +1,18 @@
+import { EventSchedule } from "@/components/event-detail/EventSchedule";
 import { eventDetailCopy } from "@/data/event-details";
 import type { EventDetail } from "@/data/event-details";
 
 const { sections } = eventDetailCopy;
 const heading = "text-[1.75rem] leading-tight font-medium text-ink md:text-[2rem]";
 
-// Main column: About, What You'll Learn (check-list on a surface panel) and Prerequisites (square bullets).
+// Main column: the Schedule of a multi-day event, About, What You'll Learn (check-list on a surface panel) and
+// Prerequisites (square bullets).
 export function EventContent({ event }: { event: EventDetail }) {
+  const multiDay = event.days.length > 1;
   return (
     <div className="min-w-0">
+      {multiDay && <EventSchedule event={event} />}
+      {multiDay && event.about.length > 0 && <hr className="my-10 border-line md:my-12" />}
       {event.about.length > 0 && (
         <section aria-labelledby="about-title" data-animate="fade-up">
           <h2 id="about-title" className={heading}>

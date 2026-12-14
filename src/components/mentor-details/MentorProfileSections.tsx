@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { BookButton } from "@/components/booking/BookButton";
+import { FeaturedPrograms } from "@/components/mentor-details/FeaturedPrograms";
 import { MaskIcon } from "@/components/ui/MaskIcon";
 import { mentorDetailCopy as copy, formatMonth, formatPrice, mentorView } from "@/data/mentor-details";
 import type { MentorProfile } from "@/data/mentor-details";
@@ -68,7 +69,8 @@ export function MentorHero({ mentor }: { mentor: MentorProfile }) {
             )}
             {view.roleLine && <p className="mt-4 text-[0.9375rem] text-muted md:text-sm lg:mt-8 lg:text-[0.9375rem]">{view.roleLine}</p>}
             <div className="mt-8 flex flex-wrap gap-3 md:mt-6 md:max-xl:gap-2 lg:mt-8">
-              <a href="#sessions" className={bookButton}>
+              {/* Only courses: the sessions section is hidden, so the button goes to the programs. */}
+              <a href={mentor.offerings.length && mentor.offerings.every((offering) => offering.sessionCount > 1) ? "#programs" : "#sessions"} className={bookButton}>
                 {copy.bookSession} <span aria-hidden>→</span>
               </a>
               {links.map((link) => (
@@ -157,7 +159,9 @@ export function MentorExpertise({ mentor }: { mentor: MentorProfile }) {
 // design's "Core Services", which had no data behind it. One offering spans the full width, as in the design.
 export function MentorSessions({ mentor }: { mentor: MentorProfile }) {
   const { firstName } = mentorView(mentor);
-  const { offerings } = mentor;
+  // Courses have their own section (MentorPrograms) above.
+  const offerings = mentor.offerings.filter((offering) => offering.sessionCount <= 1);
+  if (!offerings.length && mentor.offerings.length) return null;
   return (
     <section id="sessions" aria-labelledby="sessions-title" className="scroll-mt-4 border-t border-line bg-surface py-16 md:py-[4.75rem]">
       <div className="container-page">
@@ -206,6 +210,26 @@ export function MentorSessions({ mentor }: { mentor: MentorProfile }) {
         ) : (
           <p className={`mt-8 ${body}`}>{copy.noSessions(firstName)}</p>
         )}
+      </div>
+    </section>
+  );
+}
+
+// The mentor's courses, featured above their single sessions in the homepage events carousel's style.
+export function MentorPrograms({ mentor }: { mentor: MentorProfile }) {
+  const { firstName } = mentorView(mentor);
+  const courses = mentor.offerings.filter((offering) => offering.sessionCount > 1);
+  if (!courses.length) return null;
+  return (
+    <section id="programs" aria-labelledby="programs-title" className="scroll-mt-4 border-t border-line bg-white py-16 md:py-[4.75rem]">
+      <div className="container-page">
+        <SectionHead id="programs-title" eyebrowText={copy.programsEyebrow} titleText={copy.programsTitle(firstName)} />
+        <p data-animate="fade-up" className={`mt-5 max-w-[40rem] ${body}`}>
+          {copy.programsIntro}
+        </p>
+      </div>
+      <div data-animate="rise" className="mt-10 md:mt-14">
+        <FeaturedPrograms mentor={{ userId: mentor.userId, fullName: mentor.fullName, slug: mentor.slug }} courses={courses} />
       </div>
     </section>
   );

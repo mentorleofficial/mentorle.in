@@ -9,8 +9,9 @@ import { track } from "@/lib/analytics";
  *   registerForEvent    → capacity check on events_programs, then insert into event_participants
  *   unregisterFromEvent → delete from event_participants
  *   isRegistered        → the user's own event_participants row (RLS: users read their own)
- *   getMeetingLink      → rpc("get_event_meeting_links"), which only answers registered attendees, the event's
- *                         creator and admins
+ *   getMeetingLinks     → rpc("get_event_meeting_links"), which only answers registered attendees, the event's
+ *                         creator and admins (the event's link plus each day's own link)
+ *   sendConfirmation    → functions "send-event-email" (the registration email with every day)
  * Plus-quota and paid (Cashfree) registration aren't here yet: paid events don't offer registration.
  */
 
@@ -40,9 +41,20 @@ export const eventsService = {
     if (error) throw error;
   },
 
-  async getMeetingLink(eventId: string): Promise<string | null> {
+  // The event's link and each day's own link (session_links, keyed by day id). Null unless the caller is a
+  // registered attendee (or the event's creator / an admin).
+  async getMeetingLinks(eventId: string): Promise<EventLinks | null> {
     const { data, error } = await db().rpc("get_event_meeting_links", { _event_ids: [eventId] });
     if (error) throw error;
-    return (data as { meeting_link: string | null }[] | null)?.[0]?.meeting_link ?? null;
+    const row = (data as { meeting_link: string | null; session_links: Record<string, string> | null }[] | null)?.[0];
+    return row ? { meetingLink: row.meeting_link || null, dayLinks: row.session_links ?? {} } : null;
+  },
+
+  // The "you're registered" email with every day of the event and a calendar file (the platform's
+  // send-event-email; it sends once per registration). Paid registrations get it from the payment code.
+  async sendConfirmation(eventId: string) {
+    await db().functions.invoke("send-event-email", { body: { eventId } }).catch(() => undefined);
   },
 };
+
+export type EventLinks = { meetingLink: string | null; dayLinks: Record<string, string> };

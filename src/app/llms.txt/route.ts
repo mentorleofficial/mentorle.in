@@ -2,7 +2,7 @@ import { homeFaq } from "@/data/home";
 import { SITE_NAME, llms } from "@/data/seo";
 import { SITE_URL, company } from "@/data/site";
 import { getBooks } from "@/lib/books/queries";
-import { formatEventDate } from "@/lib/dates";
+import { formatEventDate, formatEventDateRange } from "@/lib/dates";
 import { getEvents } from "@/lib/events/queries";
 import { getPublicMentors } from "@/lib/mentors/queries";
 
@@ -36,7 +36,8 @@ export async function GET() {
   if (current.length || past.length) {
     out.push(`## ${llms.eventsTitle}`, "");
     for (const event of [...current, ...past]) {
-      const when = event.status === "completed" ? `past event, ${formatEventDate(event.startsAt)}` : formatEventDate(event.startsAt);
+      const dates = event.days.length > 1 ? `${formatEventDateRange(event.startsAt, event.endsAt)} (${event.days.length} days)` : formatEventDate(event.startsAt);
+      const when = event.status === "completed" ? `past event, ${dates}` : dates;
       out.push(`- [${line(event.title)}](${url(`/events/${event.slug}`)}): ${line(`${when} · ${event.venue} · hosted by ${event.host}`)}`);
     }
     out.push("");

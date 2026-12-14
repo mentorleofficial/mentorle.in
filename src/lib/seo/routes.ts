@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 // A new page is public, and in the sitemap, unless it's listed here.
 
 // Signed-in, mid-flow and one-off pages. Prefixes: "/payments/" covers /payments/status.
-export const PRIVATE_ROUTES = ["/api/", "/account", "/sessions", "/onboarding", "/payments/", "/pay-return", "/reset-password", "/forgot-password", "/live", "/jobs/", "/orders"];
+export const PRIVATE_ROUTES = ["/api/", "/account", "/sessions", "/invites", "/onboarding", "/payments/", "/pay-return", "/reset-password", "/forgot-password", "/live", "/jobs/", "/orders"];
 
 // Public but thin pages (the auth modals over the homepage, the speaker request form): crawlable, noindex in their
 // metadata, and left out of the sitemap.

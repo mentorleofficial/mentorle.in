@@ -13,6 +13,7 @@ export const APP_ROUTES = [
   "/enterprise",
   "/events",
   "/forgot-password",
+  "/invites",
   "/live",
   "/login",
   "/mentor-terms",

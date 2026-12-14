@@ -28,4 +28,5 @@ export const notificationLinks: Record<string, string> = {
   session_completed: "/sessions",
   session_updated: "/sessions",
   action_item_assigned: "/sessions#action-items",
+  offering_invite: "/invites",
 };

@@ -1,7 +1,8 @@
 import { opportunitySources as copy } from "@/data/events";
 import type { Opportunity } from "@/data/events";
 import { formatRupees } from "@/data/payments";
-import { formatEventDate } from "@/lib/dates";
+import { eventDetailCopy } from "@/data/event-details";
+import { formatEventDate, formatEventDateRange } from "@/lib/dates";
 import { getEvents } from "@/lib/events/queries";
 import { getHuptleJobs } from "@/lib/jobs/huptle";
 
@@ -16,7 +17,7 @@ export async function getOpportunities(): Promise<Opportunity[]> {
       id: `mentorle-${event.id}`,
       type: "event",
       source: copy.mentorle.source,
-      categories: [event.kind],
+      categories: event.days.length > 1 ? [event.kind, eventDetailCopy.multiDay.category(event.days.length)] : [event.kind],
       title: event.title,
       organiser: event.host || undefined,
       location: event.venue || undefined,
@@ -24,7 +25,7 @@ export async function getOpportunities(): Promise<Opportunity[]> {
       url: `/events/${event.slug}`,
       media: event.banner
         ? { kind: "image", src: event.banner.src, width: 1600, height: 900, alt: event.banner.alt }
-        : { kind: "poster", brand: copy.mentorle.poster, corner: formatEventDate(event.startsAt) },
+        : { kind: "poster", brand: copy.mentorle.poster, corner: event.days.length > 1 ? formatEventDateRange(event.startsAt, event.endsAt) : formatEventDate(event.startsAt) },
     }));
 
   const fromJobs: Opportunity[] = [...jobs]

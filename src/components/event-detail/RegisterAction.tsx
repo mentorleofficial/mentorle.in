@@ -8,33 +8,32 @@ import { eventDetailCopy } from "@/data/event-details";
 import type { EventDetail } from "@/data/event-details";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { formatPrice } from "@/data/mentor-details";
+import { formatEventDateTime } from "@/lib/dates";
+import { currentDayIndex, dayState, linkForDay, refreshEventLinks, useEventLinks, useNow } from "@/lib/events/links";
 import { EventFullError, eventsService } from "@/lib/events/service";
 import { CheckoutError, startCheckout } from "@/lib/payments/checkout";
 import { discounted, useMyPlan } from "@/lib/payments/membership";
 
 const copy = eventDetailCopy.registration;
+const schedule = eventDetailCopy.schedule;
 
 const brandButton =
   "flex h-12 w-full items-center justify-center gap-2.5 bg-brand text-sm text-white transition-colors duration-300 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-70";
 const noteClasses = "mt-5 text-sm text-ink-soft";
 
 // The meeting link for a registered attendee (get_event_meeting_links answers nobody else), if the event has one.
-export function JoinLink({ eventId }: { eventId: string }) {
-  const { status } = useAuth();
-  const [link, setLink] = useState<string | null>(null);
-  useEffect(() => {
-    if (status !== "signed-in") return;
-    let current = true;
-    eventsService
-      .getMeetingLink(eventId)
-      .then((value) => current && setLink(value))
-      .catch(() => undefined);
-    return () => {
-      current = false;
-      setLink(null);
-    };
-  }, [eventId, status]);
-  if (!link) return null;
+// A multi-day event links to the day happening now, else the next day ("Join day 2 (today)"); every day's link is
+// also in the schedule.
+export function JoinLink({ event }: { event: EventDetail }) {
+  const links = useEventLinks(event.id);
+  const now = useNow();
+  const multi = event.days.length > 1;
+  const index = multi ? (now === null ? null : currentDayIndex(event.days, now)) : 0;
+  const day = index === null ? null : event.days[index];
+  const link = day ? linkForDay(links, day) : null;
+  if (!day || !link) return null;
+  const state = now === null ? null : dayState(day, now);
+  const when = state === "live" ? schedule.live.toLowerCase() : state === "today" ? schedule.today.toLowerCase() : formatEventDateTime(day.startsAt);
   return (
     <a
       href={link}
@@ -42,7 +41,7 @@ export function JoinLink({ eventId }: { eventId: string }) {
       rel="noopener noreferrer"
       className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand underline-offset-4 hover:underline"
     >
-      {copy.join}
+      {multi ? copy.joinDay(index! + 1, when) : copy.join}
       <span aria-hidden>↗</span>
     </a>
   );
@@ -103,6 +102,8 @@ export function RegisterAction({
     try {
       await eventsService.registerForEvent(event.id, user.id);
       setRegistered(true);
+      refreshEventLinks(event.id);
+      void eventsService.sendConfirmation(event.id);
       if (event.registration.externalLink) window.open(event.registration.externalLink, "_blank", "noopener,noreferrer");
     } catch (caught) {
       setError(caught instanceof EventFullError ? copy.full : copy.failed);
@@ -117,6 +118,7 @@ export function RegisterAction({
     try {
       await eventsService.unregisterFromEvent(event.id, user.id);
       setRegistered(false);
+      refreshEventLinks(event.id);
     } catch {
       setError(copy.failed);
     } finally {
@@ -133,12 +135,12 @@ export function RegisterAction({
           </svg>
           {copy.registered}
         </p>
-        <JoinLink eventId={event.id} />
+        <JoinLink event={event} />
         {price > 0 ? (
           <p className={noteClasses}>{copy.paidRegisteredNote}</p>
         ) : (
           <p className={noteClasses}>
-            {copy.registeredNote}{" "}
+            {event.days.length > 1 ? copy.registeredNoteMulti(event.days.length) : copy.registeredNote}{" "}
             <button
               type="button"
               onClick={cancel}

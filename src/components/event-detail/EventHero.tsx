@@ -4,7 +4,7 @@ import { eventDetailCopy, eventHeroBackground } from "@/data/event-details";
 import type { EventDetail } from "@/data/event-details";
 import { prefetchFor } from "@/lib/routes";
 
-const { breadcrumb, hostedBy, status: statusLabels } = eventDetailCopy;
+const { breadcrumb, hostedBy, status: statusLabels, multiDay } = eventDetailCopy;
 
 // Left-aligned hero with breadcrumb, status chip and host line. The background export is already blurred
 // and darkened, so there's no overlay. Desktop height comes out at the design's 520px from the padding.
@@ -45,6 +45,14 @@ export function EventHero({ event }: { event: EventDetail }) {
             {statusLabels[event.status]}
           </span>
           <span>{event.kind}</span>
+          {event.days.length > 1 && (
+            <>
+              <span aria-hidden className="text-white/70">
+                ·
+              </span>
+              <span>{multiDay.label(event.days.length)}</span>
+            </>
+          )}
         </div>
 
         <h1 id="event-title" data-hero="3" className="mt-6 max-w-[56rem] text-[2.125rem] leading-[1.18] font-medium md:text-5xl">
