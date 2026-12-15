@@ -292,7 +292,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
   };
 
   const summary = startsAt && (
-    <dl className="grid gap-4 border border-line bg-surface p-5 text-left sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-4 border border-line bg-surface p-5 text-left sm:grid-cols-2">
       <div className="sm:col-span-2">
         <dt className="text-sm text-ink-soft">{offering.title}</dt>
         <dd className="mt-1 text-base text-ink">with {mentor.fullName}</dd>
@@ -625,7 +625,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
         ) : slots.length === 0 ? (
           <p className="mt-10 text-center text-sm text-ink-soft">{copy.pick.empty}</p>
         ) : (
-          <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_13rem] md:gap-10 [@media(max-height:1000px)]:mt-4 [@media(max-height:1000px)]:gap-6">
+          <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_13rem] md:gap-10 [@media(max-height:1000px)]:mt-4 [@media(max-height:1000px)]:gap-6">
             <div>
               <div className="flex items-center justify-between">
                 <p className="text-base font-medium text-ink">{monthLabel(shownMonth)}</p>
@@ -689,11 +689,16 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
               <p className="mt-4 text-xs text-ink-soft">{copy.pick.timezone}</p>
             </div>
 
-            <div>
+            {/* The times sit in their own scrolling box: as tall as the calendar beside it (md+), about four rows on
+                phones, so a day with many open times never stretches the dialog. */}
+            <div className="md:relative">
               {day ? (
-                <>
-                  <p className="text-sm text-ink-soft">{copy.pick.times(formatEventDay(`${day}T12:00:00+05:30`))}</p>
-                  <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-1">
+                <div className="flex flex-col md:absolute md:inset-0">
+                  <p className="shrink-0 text-sm text-ink-soft">{copy.pick.times(formatEventDay(`${day}T12:00:00+05:30`))}</p>
+                  <div
+                    data-lenis-prevent
+                    className="mt-3 grid max-h-[12.75rem] min-h-0 grid-cols-2 content-start gap-2 overflow-y-auto overscroll-contain border border-line p-2 md:max-h-none md:flex-1 md:grid-cols-1"
+                  >
                     {times.map((slot) => {
                       const chosen = picked.includes(slot);
                       // A course can't have two sessions that overlap, or more times than sessions.
@@ -719,7 +724,7 @@ export function BookingDialog({ mentor, offering: shownOffering, initialStartsAt
                       );
                     })}
                   </div>
-                </>
+                </div>
               ) : (
                 <p className="text-sm text-ink-soft md:pt-12">{copy.pick.chooseDay}</p>
               )}

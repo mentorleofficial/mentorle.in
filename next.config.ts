@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { DEVICE_SIZES, IMAGE_QUALITY, IMAGE_SIZES } from "./src/lib/image-sizes";
 
 // Mentor photos live in the Supabase project's public storage buckets.
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -20,12 +21,17 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Images are resized by the site's own route (/api/img) instead of Vercel's Image Optimization, whose free
+    // allowance ran out (402 Payment Required). Same widths and quality as Next's defaults (src/lib/image-sizes.ts).
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    deviceSizes: DEVICE_SIZES,
+    imageSizes: IMAGE_SIZES,
+    qualities: [IMAGE_QUALITY],
     remotePatterns: supabaseUrl ? [new URL("/storage/v1/object/public/**", supabaseUrl)] : [],
-    // Mentor avatars are on Supabase (Cloudflare). On some local networks that host resolves to
-    // NAT64 addresses (64:ff9b::…), which Next 16's SSRF guard treats as private and blocks.
-    // remotePatterns already limits fetches to this project's public storage.
-    dangerouslyAllowLocalIP: true,
   },
+  // The image route reads the site's own images from public/ on the server.
+  outputFileTracingIncludes: { "/api/img": ["./public/**/*.{webp,png,jpg,jpeg,avif,gif}"] },
   turbopack: {
     rules: {
       "*.css": {

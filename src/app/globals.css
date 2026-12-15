@@ -93,6 +93,8 @@ html.lenis body {
 body {
   background: #ffffff;
   color: var(--color-ink);
+  /* Text typed by mentors and mentees (a bio with a pasted link, a long name) wraps instead of widening the page. */
+  overflow-wrap: break-word;
 }
 
 button:not(:disabled),

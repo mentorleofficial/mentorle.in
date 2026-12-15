@@ -58,7 +58,7 @@ export function MentorHero({ mentor }: { mentor: MentorProfile }) {
       <div className="h-24 bg-ink md:h-[9.25rem] xl:h-[10.375rem]" aria-hidden />
       <section aria-labelledby="mentor-name" className="bg-white pt-12 pb-16 md:pt-[4.5rem] md:pb-[4.5rem]">
         {/* Text is centred against the photo card, so short (sparse) profiles don't leave a gap above the card. */}
-        <div className="container-page grid gap-10 md:grid-cols-[minmax(0,1fr)_15rem] md:items-center md:gap-8 lg:grid-cols-[minmax(0,1fr)_21.75rem] lg:gap-16">
+        <div className="container-page grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_15rem] md:items-center md:gap-8 lg:grid-cols-[minmax(0,1fr)_21.75rem] lg:gap-16">
           <div data-animate="stagger">
             {view.tagline && <p className={`${eyebrow} mb-6 lg:mb-10`}>{view.tagline}</p>}
             <h1 id="mentor-name" className="text-[2.75rem] leading-none font-medium tracking-[-0.04em] text-ink md:text-[3.25rem] lg:text-7xl xl:text-[5.5rem]">
@@ -123,7 +123,7 @@ export function MentorAbout({ mentor }: { mentor: MentorProfile }) {
   if (!view.bioParagraphs.length) return null;
   return (
     <Section id="about-title">
-      <div className="grid gap-10 lg:grid-cols-[23.5rem_minmax(0,1fr)] lg:gap-[3.25rem]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[23.5rem_minmax(0,1fr)] lg:gap-[3.25rem]">
         <div>
           <SectionHead id="about-title" eyebrowText={copy.aboutEyebrow} titleText={copy.aboutTitle(view.firstName)} />
           {mentor.currentOrganization && <p className="mt-10 text-lg text-brand">{mentor.currentOrganization}</p>}
@@ -167,7 +167,7 @@ export function MentorSessions({ mentor }: { mentor: MentorProfile }) {
       <div className="container-page">
         <SectionHead id="sessions-title" eyebrowText={copy.sessionsEyebrow} titleText={copy.sessionsTitle(firstName)} />
         {offerings.length > 0 ? (
-          <ul data-animate="stagger" className="mt-10 grid gap-5 md:grid-cols-2">
+          <ul data-animate="stagger" className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
             {offerings.map((offering, index) => (
               <li
                 key={offering.id}

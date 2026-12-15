@@ -45,6 +45,7 @@ type OfferingRow = {
   mentor_id: string;
   plus_eligible: boolean | null;
   session_count?: number | null; // missing before platform migration 20261211120000_courses_and_refunds
+  cover_image_url?: string | null; // missing before platform migration 20261215120000_mentor_offering_tools
 };
 
 const clean = (value: string | null | undefined) => value?.trim() || null;
@@ -145,6 +146,7 @@ async function getMentorOfferings(mentorId: string, all: OfferingRow[]): Promise
       hasOpenTimes: await hasOpenTimes(row.id),
       plusEligible: Boolean(row.plus_eligible),
       sessionCount: Math.max(1, Number(row.session_count) || 1),
+      coverImageUrl: clean(row.cover_image_url),
     })),
   );
 }

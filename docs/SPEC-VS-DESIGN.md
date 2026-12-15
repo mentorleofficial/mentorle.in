@@ -546,3 +546,12 @@ No Figma: built from the invitation card and the booking dialog's course confirm
 | GR3 | Price | User: each member pays the tier price × sessions. | The price a session × the dates still to come (joining late costs less); the member discount applies, plan free sessions don't. The mentor earns their payout for every member's session. | Built |
 | GR4 | Mentor changes | — | Move or cancel one date for the whole group, remove a member (their invitation is withdrawn) or end the group early. Members get a bell notification and an email (sent in batches); cancelled paid sessions go to Admin → Refunds. Changing every remaining date's day or time at once isn't built: the mentor moves dates one by one. | Needs review |
 | GR5 | One link, own sessions | — | The whole group shares one meeting link; each member has their own session rows, so reminders, ratings and attendance stay per mentee, and My sessions shows "Session 2 of 4". | Built |
+
+## 32. Mentor offering tools — built 2026-12-14
+
+| # | Item | Spec / decision | What's built | Status |
+|---|---|---|---|---|
+| MT1 | Mentor profile: "Just for you" | User: invited mentees couldn't see invite-only sessions or groups on the mentor's profile. No Figma. | A signed-in mentee sees a "Just for you" section above Featured programs with everything this mentor invited them to (the same cards as `/invites`: book, join a group, or view My sessions). Nobody else sees it, and the public profile still leaves invite-only offerings out. | Built |
+| MT2 | Mentor profile: fresh offerings | User: new or changed offerings didn't show on the preview site. | The page is still cached (and cleared by the platform on the main site), and after it loads the browser reads the mentor's offerings again, so a change shows on any deployment. Open times are only checked for offerings the cached page didn't have. | Built |
+| MT3 | Featured programs: course cover | User: optional cover image for a course. No Figma. | A course with a cover (uploaded by the mentor on the platform, shrunk to WebP in the browser) shows it behind the card's text with the homepage events carousel's progressive blur; a course without one keeps the dark card. | Built |
+| MT4 | Notifications | User: one notification for a course or group booking, not one per session. | The mentee and the mentor each get one bell notification ("4-session course … starting …") for a course or group booking. Single sessions are unchanged. | Built |

@@ -17,6 +17,7 @@ export type MentorOffering = {
   plusEligible: boolean; // a plan's free session can book it (mentorship_offerings.plus_eligible)
   sessionCount: number; // 2+ = a course: every session booked (and paid for) at once; price is the course total
   scheduleMode?: "mentee_picks" | "fixed"; // fixed = a group (invite only): the mentor set the dates; price covers the upcoming ones
+  coverImageUrl?: string | null; // a course's optional cover (platform migration 20261215120000_mentor_offering_tools)
 };
 
 // Platform `experiences` item: start_date / end_date are "YYYY-MM"; no end_date = current role.
@@ -89,6 +90,10 @@ export const mentorDetailCopy = {
   aboutEyebrow: "About the mentor",
   aboutTitle: (firstName: string) => `About ${firstName}`,
   // Featured programs: the mentor's courses (offerings with several sessions). No Figma (SPEC-VS-DESIGN, CO rows).
+  // Shown only to a signed-in mentee this mentor invited (invite-only sessions, courses and groups).
+  invitedEyebrow: "Invited",
+  invitedTitle: (firstName: string) => `Just for you\nfrom ${firstName}`,
+  invitedIntro: "These aren't on the public profile. Only mentees the mentor invited can book them.",
   programsEyebrow: "Featured programs",
   programsTitle: (firstName: string) => `Courses with\n${firstName}`,
   programsIntro: "Several sessions with the same mentor, at times you pick. Choose a time for every session and book them in one go.",
