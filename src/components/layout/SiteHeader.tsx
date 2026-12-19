@@ -53,8 +53,11 @@ export function SiteHeader() {
       <div className="container-page">
         {/* Animate the bar itself: fading an ancestor would disable its backdrop blur until the fade completes. */}
         <div data-hero="0" className="relative flex h-16 items-center justify-between border border-white/5 bg-black/20 px-4 backdrop-blur-[6px] md:h-[5.4375rem] md:px-[1.875rem]">
+          {/* From 1400px (nav) the design's layout: account controls left, logo centred, links right. Between 1024px
+              (nav-compact) and 1400px the logo moves left and the account controls right, so the six links still fit
+              in the bar instead of the menu button. */}
           {/* Hidden until the session is read, so signed-in users don't see Login flash before their avatar. */}
-          <div className={`hidden items-center gap-[0.625rem] transition-opacity duration-300 nav:flex ${status === "loading" ? "opacity-0" : ""}`}>
+          <div className={`hidden items-center gap-[0.625rem] transition-opacity duration-300 nav-compact:order-3 nav-compact:flex nav:order-1 ${status === "loading" ? "opacity-0" : ""}`}>
             {signedIn ? (
               <>
                 <AccountMenu />
@@ -87,14 +90,14 @@ export function SiteHeader() {
           <Link
             href="/"
             aria-label="Mentorle home"
-            className="nav:absolute nav:left-1/2 nav:-translate-x-1/2"
+            className="nav-compact:order-1 nav:absolute nav:left-1/2 nav:-translate-x-1/2"
             onClick={close}
           >
-            <Image src="/homepage/logo.svg" alt="Mentorle" width={187} height={48} loading="eager" className="h-9 w-auto md:h-12" style={{ width: "auto" }} />
+            <Image src="/homepage/logo.svg" alt="Mentorle" width={187} height={48} loading="eager" className="h-9 w-auto md:h-12 nav-compact:max-nav:h-10" style={{ width: "auto" }} />
           </Link>
 
-          <nav aria-label="Primary" className="hidden nav:block">
-            <ul className="flex items-center gap-4">
+          <nav aria-label="Primary" className="hidden nav-compact:order-2 nav-compact:block nav:order-3">
+            <ul className="flex items-center gap-4 nav-compact:max-nav:gap-3.5">
               {primaryNav.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -109,7 +112,7 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-1 nav:hidden">
+          <div className="flex items-center gap-1 nav-compact:hidden">
           {signedIn && <NotificationBell fullWidth />}
           <button
             type="button"
@@ -128,7 +131,7 @@ export function SiteHeader() {
 
         <div
           id="mobile-menu"
-          className={`grid border-white/5 bg-black/80 backdrop-blur-md transition-[grid-template-rows,opacity] duration-300 ease-out nav:hidden ${
+          className={`grid border-white/5 bg-black/80 backdrop-blur-md transition-[grid-template-rows,opacity] duration-300 ease-out nav-compact:hidden ${
             open ? "grid-rows-[1fr] border border-t-0 opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"
           }`}
           inert={!open}

@@ -162,7 +162,7 @@ export function NotificationBell({ fullWidth = false, className = "" }: { fullWi
           id={panelId}
           role="region"
           aria-label={copy.label}
-          className={`absolute top-full z-50 mt-2 animate-[auth-step-in_200ms_ease-out] bg-white shadow-[0_0.75rem_2rem_rgb(0_0_0/0.18)] ${fullWidth ? "inset-x-0" : "left-0 mt-3 w-[23rem]"}`}
+          className={`absolute top-full z-50 mt-2 animate-[auth-step-in_200ms_ease-out] bg-white shadow-[0_0.75rem_2rem_rgb(0_0_0/0.18)] ${fullWidth ? "inset-x-0" : "left-0 mt-3 w-[23rem] nav-compact:max-nav:right-0 nav-compact:max-nav:left-auto"}`}
         >
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <p className="text-base font-medium text-ink">{copy.label}</p>
