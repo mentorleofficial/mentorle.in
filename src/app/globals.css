@@ -5,7 +5,9 @@
 }
 
 @theme {
-  /* The header's full desktop nav (six links beside the centred logo) needs 1400px; below it, the menu button. */
+  /* Header: from nav (1400px) the design's layout (six links right of the centred logo); from nav-compact the logo
+     moves left so the links still fit; below it, the menu button. */
+  --breakpoint-nav-compact: 64rem;
   --breakpoint-nav: 87.5rem;
   --color-brand: #e8501b;
   --color-brand-dark: #b6370a;
