@@ -64,7 +64,7 @@ export function AccountMenu() {
         </svg>
       </button>
       {open && (
-        <div id={menuId} className="absolute top-full left-0 mt-3 w-60 animate-[auth-step-in_200ms_ease-out] bg-white py-2 shadow-[0_0.75rem_2rem_rgb(0_0_0/0.18)]">
+        <div id={menuId} className="absolute top-full left-0 mt-3 w-60 nav-compact:max-nav:right-0 nav-compact:max-nav:left-auto animate-[auth-step-in_200ms_ease-out] bg-white py-2 shadow-[0_0.75rem_2rem_rgb(0_0_0/0.18)]">
           <p className="truncate border-b border-line px-4 pt-1 pb-3 text-xs text-muted">{user.email}</p>
           <AccountLinks onboarded={onboarded} onNavigate={() => setOpen(false)} onSignOut={() => void signOut()} itemClassName={menuItemClasses} />
         </div>
